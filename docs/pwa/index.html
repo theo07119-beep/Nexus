@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nexus</title><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0e11"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icone.svg"><link rel="icon" href="icone.svg">
+<style>body{margin:0;background:#0d0e11;color:#e8e6e2;font-family:system-ui,sans-serif;text-align:center;padding:8vh 6vw}
+.orbe{width:180px;height:180px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c9b8ff,#7c4dff 45%,#1a1033 75%);box-shadow:0 0 80px #7c4dff66}
+h1{letter-spacing:.35em}button,input{font-size:1rem;padding:.8rem 1rem;border-radius:12px;border:1px solid #544678;background:#13111c;color:#e8e6e2}
+button{background:#7c4dff;border:0;color:white}li{text-align:left}</style></head>
+<body><div class="orbe"></div><h1>NEXUS</h1><p id="saudacao"></p><p id="relogio" style="font-size:2rem"></p>
+<p>Presença que escuta. Só responde a você.<br>Android: Chrome ⋮ → Instalar app · iPhone: Safari → Compartilhar → Adicionar à Tela de Início</p>
+<input id="conta" inputmode="decimal" placeholder="Calculadora: 12 x 8"> <button onclick="calc()">Calcular</button><p id="resultado"></p>
+<input id="lembrete" placeholder="Novo lembrete local"> <button onclick="add()">Guardar</button><ul id="lista"></ul>
+<script>
+const dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+function tick(){const d=new Date();relogio.textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+saudacao.textContent=(d.getHours()<12?'Bom dia':d.getHours()<18?'Boa tarde':'Boa noite')+' · '+dias[d.getDay()]+', '+d.toLocaleDateString('pt-BR');}
+tick();setInterval(tick,10000);
+function calc(){const e=conta.value.replace(/x/gi,'*').replace(',','.');
+resultado.textContent=/^[0-9+\\-*/(). %]+$/.test(e)?'Dá '+Function('return ('+e+')')():'Conta não reconhecida.';}
+let itens=JSON.parse(localStorage.getItem('nexus-lembretes')||'[]');
+function mostra(){lista.innerHTML=itens.map(i=>'<li>'+i.replace(/</g,'&lt;')+'</li>').join('');}
+function add(){if(lembrete.value.trim()){itens.push(lembrete.value.trim());localStorage.setItem('nexus-lembretes',JSON.stringify(itens));lembrete.value='';mostra();}}
+mostra();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

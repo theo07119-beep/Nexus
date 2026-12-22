@@ -1,0 +1,16 @@
+[build-system]
+requires=["setuptools>=68"]
+build-backend="setuptools.build_meta"
+[project]
+name="nexus"
+version="0.2.0"
+description="Nexus — presença que escuta, só responde a você"
+requires-python=">=3.11"
+dependencies=["Pillow>=10"]
+[project.scripts]
+nexus="nexus.app:main"
+[tool.setuptools.packages.find]
+where=["src"]
+
+[tool.setuptools.package-data]
+nexus = ["assets/*.jpg"]
