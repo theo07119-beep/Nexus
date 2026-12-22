@@ -1,5 +1,8 @@
 # Novidades do Nexus
 
+## 1.0.2 — 2026-12-22
+- Correção: o app baixado não abria (o executável quebrava na importação e fechava sem mostrar nada). Agora é um arquivo único `Nexus` pra abrir com dois cliques, testado abrindo antes de publicar.
+
 ## 1.0.1 — 2026-12-22
 - Nexus só para computador: Windows, Mac e Linux.
 - Instaladores separados: `instalar-windows.bat`, `instalar-mac.sh`, `instalar-linux.sh`. Download oficial pelo ZIP no README.

@@ -25,12 +25,61 @@ jobs:
           python-version: "3.12"
       - name: Instalar dependências
         run: pip install pyinstaller pillow
-      - name: Gerar o app
-        run: pyinstaller --noconfirm --windowed --name Nexus --paths src src/nexus/__main__.py
-      - name: Empacotar
-        shell: bash
+      # Um arquivo só pra abrir: --onefile. Entrada é packaging/launcher.py
+      # (usar src/nexus/__main__.py quebra os imports relativos no app
+      # empacotado e ele fecha sem abrir — bug da v1.0.1 no Linux).
+      - name: Gerar o app (arquivo único)
+        shell: python
         run: |
-          cd dist && zip -r ../${{ matrix.nome }}.zip Nexus* || tar -czf ../${{ matrix.nome }}.tar.gz Nexus*
+          import subprocess, sys
+          cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm",
+                 "--onefile", "--name", "Nexus", "--paths", "src",
+                 "--hidden-import", "PIL.ImageTk",
+                 "packaging/launcher.py"]
+          if sys.platform.startswith("win") or sys.platform == "darwin":
+              cmd.insert(4, "--windowed")
+          subprocess.run(cmd, check=True)
+      - name: Testar o app gerado (abre e responde)
+        shell: python
+        run: |
+          import os, subprocess, sys
+          exe = "dist/Nexus.exe" if sys.platform.startswith("win") else "dist/Nexus"
+          if sys.platform == "darwin" and os.path.isdir("dist/Nexus.app"):
+              exe = "dist/Nexus.app/Contents/MacOS/Nexus"
+          r = subprocess.run([exe, "--comando", "quanto é 12 x 8"],
+                             capture_output=True, text=True, timeout=120)
+          print(r.stdout, r.stderr)
+          assert r.returncode == 0 and "96" in r.stdout, "app nao respondeu"
+          r = subprocess.run([exe, "--screenshot", "prova.png"],
+                             capture_output=True, text=True, timeout=120)
+          print(r.stdout, r.stderr)
+          assert r.returncode == 0 and os.path.getsize("prova.png") > 10000
+      - name: Empacotar
+        shell: python
+        run: |
+          import os, shutil, sys, tarfile, zipfile
+          nome = os.environ["NOME"]
+          leia = ("NEXUS — como abrir\n"
+                  "1. Descompacte esta pasta.\n"
+                  "2. Abra o arquivo Nexus (Windows: Nexus.exe) com dois cliques.\n"
+                  "   Linux, se nao abrir: clique com o botao direito no Nexus >\n"
+                  "   Propriedades > Permissoes > Permitir executar. Ou no terminal:\n"
+                  "   chmod +x Nexus && ./Nexus\n"
+                  "Nao precisa instalar Python. Se der erro, ele grava\n"
+                  "nexus-erro.txt na sua pasta pessoal.\n")
+          open("dist/LEIA-ME.txt", "w", encoding="utf-8").write(leia)
+          if sys.platform.startswith("linux"):
+              with tarfile.open(nome + ".tar.gz", "w:gz") as t:
+                  for item in sorted(os.listdir("dist")):
+                      t.add(os.path.join("dist", item), arcname=item)
+          else:
+              with zipfile.ZipFile(nome + ".zip", "w", zipfile.ZIP_DEFLATED) as z:
+                  for raiz, _, arquivos in os.walk("dist"):
+                      for a in arquivos:
+                          caminho = os.path.join(raiz, a)
+                          z.write(caminho, os.path.relpath(caminho, "dist"))
+        env:
+          NOME: ${{ matrix.nome }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.nome }}

@@ -1,5 +1,6 @@
 #!/bin/sh
 set -e
+cd "$(dirname "$0")/.."
 python3 -m pip install pyinstaller pillow
-pyinstaller --noconfirm --windowed --name Nexus --paths src src/nexus/__main__.py
-echo 'App gerado em dist/Nexus.app (gerado neste Mac; nao e binario publicado)'
+python3 -m PyInstaller --noconfirm --onefile --windowed --name Nexus --paths src --hidden-import PIL.ImageTk packaging/launcher.py
+echo "Pronto: dist/Nexus.app"

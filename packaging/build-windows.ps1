@@ -1,2 +1,3 @@
 py -m pip install pyinstaller pillow
-pyinstaller --noconfirm --windowed --name Nexus --paths src src/nexus/__main__.py
+py -m PyInstaller --noconfirm --onefile --windowed --name Nexus --paths src --hidden-import PIL.ImageTk packaging/launcher.py
+Write-Host "Pronto: dist\Nexus.exe"

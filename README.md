@@ -6,7 +6,7 @@
 
 Assistente pessoal **gratuito**, com identidade própria, para **Windows · Mac · Linux** — só computador.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-7c4dff) ![plataformas](https://img.shields.io/badge/plataformas-3-13111c) ![licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-13111c)
+![versão](https://img.shields.io/badge/vers%C3%A3o-1.0.2-7c4dff) ![plataformas](https://img.shields.io/badge/plataformas-3-13111c) ![licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-13111c)
 
 </div>
 
@@ -24,19 +24,20 @@ Assistente pessoal **gratuito**, com identidade própria, para **Windows · Mac 
 
 ## Baixar
 
-> **Download oficial (sem Release por enquanto):** baixe o ZIP abaixo — é o Nexus completo, com um instalador separado para cada sistema: `instalar-windows.bat`, `instalar-mac.sh` e `instalar-linux.sh`.
+### 💻 Windows / Mac / Linux — arquivo único, sem instalar Python
+1. Abra a **[Release mais nova](https://github.com/theo07119-beep/Nexus/releases/latest)** e baixe o arquivo do seu sistema nos **Assets**: `Nexus-Windows.zip`, `Nexus-Mac.zip` ou `Nexus-Linux.tar.gz`.
+2. Descompacte.
+3. Abra o arquivo **Nexus** (Windows: `Nexus.exe`) com dois cliques. Só isso.
+   - **Linux, se não abrir:** botão direito no `Nexus` → Propriedades → Permissões → *Permitir executar*. Ou copie e cole no terminal, dentro da pasta:
+     ```bash
+     chmod +x Nexus && ./Nexus
+     ```
 
-### 💻 Windows / Mac / Linux
-1. **[⬇️ Baixar o Nexus 1.0.0 (ZIP)](https://github.com/theo07119-beep/Nexus/archive/refs/heads/main.zip)** e descompacte.
+### Pelo código (opcional)
+1. **[⬇️ Baixar o Nexus (ZIP)](https://github.com/theo07119-beep/Nexus/archive/refs/heads/main.zip)** e descompacte.
 2. Instale o Python 3.11+ de [python.org](https://python.org) (no Windows, marque *"Add Python to PATH"*).
-3. Abra o instalador da sua plataforma:
-   - **Windows:** clique duas vezes em `instalar-windows.bat`
-   - **Mac:** `./instalar-mac.sh`
-   - **Linux:** `./instalar-linux.sh` (ou `./iniciar.sh` para rodar direto sem instalar)
+3. Abra o instalador da sua plataforma: `instalar-windows.bat`, `./instalar-mac.sh` ou `./instalar-linux.sh` (Linux também roda direto com `./iniciar.sh`).
 4. Abra com o comando `nexus`.
-
-> **Instalador/app pronto:** o repositório tem automação (GitHub Actions) que gera o app de Windows, Mac e Linux a cada versão marcada — quando houver uma **Release** publicada aqui, baixe o arquivo da sua plataforma nela. Sem release, os scripts em `packaging/` geram o app no seu computador. Nada aqui finge ser binário pronto.
-
 
 ## Testar sem abrir a janela
 ```bash
@@ -53,4 +54,4 @@ python -m nexus --screenshot prova.png
 
 ---
 
-<div align="center">Feito para ser leve, bonito e seu. **Nexus 1.0.0**</div>
+<div align="center">Feito para ser leve, bonito e seu. **Nexus 1.0.2**</div>
