@@ -32,6 +32,11 @@ button:active{transform:scale(.98)}li{margin:.4em 0}.resp{min-height:1.4em;color
 </div></div>
 <div class="card"><h2>LEMBRETES NESTE CELULAR</h2>
 <input id="lembrete" placeholder="Novo lembrete local"><button onclick="add()">Guardar</button><ul id="lista"></ul></div>
+<div class="card"><h2>CÉREBRO (SUA CHAVE, SÓ NESTE CELULAR)</h2>
+<input id="endpoint" placeholder="Endereço da API (ex.: https://api.openai.com/v1)">
+<input id="modelo" placeholder="Modelo (ex.: gpt-4o-mini)">
+<input id="chave" type="password" placeholder="Sua chave de API">
+<button onclick="salvarCerebro()">Guardar neste celular</button><p class="resp" id="cerebroResp"></p></div>
 <p class="sub">ANDROID: CHROME ⋮ → INSTALAR APP<br>IPHONE: SAFARI → COMPARTILHAR → ADICIONAR À TELA DE INÍCIO</p>
 <script>
 const dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -57,11 +62,30 @@ function pensar(t){
  if(/moeda|cara ou coroa/.test(t))return Math.random()<.5?'Cara!':'Coroa!';
  if(m=t.match(/rola (?:um )?dado(?: de (\d+))?/))return 'Caiu '+(1+Math.floor(Math.random()*(+(m[1]||6))))+'.';
  if(m=t.match(/sorteia (?:um n[úu]mero )?de (\d+) (?:a|até) (\d+)/))return 'Sorteado: '+(+m[1]+Math.floor(Math.random()*(+m[2]-+m[1]+1)))+'.';
+
+ if(m=t.match(/(\d+) (?:é|eh) primo/)){const n=+m[1];let pr=n>=2;for(let i=2;i*i<=n;i++)if(n%i===0)pr=false;return n+(pr?' é primo.':' não é primo.');}
+ if(m=t.match(/fatorial de (\d+)/)){let f=1n;for(let i=2n;i<=BigInt(Math.min(+m[1],100));i++)f*=i;return m[1]+'! = '+f;}
+ if(m=t.match(/quantos dias (?:faltam )?at[ée] (\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/)){const hoje=new Date();hoje.setHours(0,0,0,0);const alvo=new Date(+(m[3]||hoje.getFullYear()),+m[2]-1,+m[1]);return 'Faltam '+Math.round((alvo-hoje)/864e5)+' dias.';}
+ if(m=t.match(/imc (?:de )?([\d.,]+) (?:kg )?(?:e|com) ([\d.,]+)/))return 'Seu IMC é '+fmt(num(m[1])/(num(m[2])**2))+'.';
+ if(m=t.match(/temporizador de (\d+) (segundos?|minutos?|horas?)/)){const seg=+m[1]*(m[2].startsWith('hora')?3600:m[2].startsWith('minuto')?60:1);setTimeout(()=>{resposta.textContent='⏰ Temporizador acabou!';navigator.vibrate&&navigator.vibrate(300);},seg*1000);return 'Temporizador de '+m[1]+' '+m[2]+' pronto ('+seg+' segundos). Eu aviso aqui.';}
+ if(m=t.match(/lembra(?:-me)? de (.+)/)){itens.push(m[1]);localStorage.setItem('nexus-lembretes',JSON.stringify(itens));mostra();return 'Anotado: '+m[1]+'.';}
+ if(m=t.match(/guarda na mem[óo]ria:?\s*(.+)/)){const mem=JSON.parse(localStorage.getItem('nexus-memoria')||'[]');mem.push(m[1]);localStorage.setItem('nexus-memoria',JSON.stringify(mem));return 'Guardei na sua memória local: '+m[1];}
+ if(/minha mem[óo]ria|o que voc[êe] guardou/.test(t)){const mem=JSON.parse(localStorage.getItem('nexus-memoria')||'[]');return mem.length?'Sua memória local: '+mem.join(' · '):'Sua memória local está vazia.';}
+ if(/\bajuda\b|o que voc[êe] (?:sabe|faz)/.test(t))return 'Sei fazer sem internet, igual ao computador: hora/data, calculadora, porcentagem, desconto, média, conversões, tabuada, primo, fatorial, senha forte, cara ou coroa, dado, sorteio, dias até uma data, IMC, lembretes, temporizador, pomodoro e memória local. Com sua chave no cartão Cérebro, respondo o resto também.';
  if(/pomodoro/.test(t))return 'Pomodoro: 25 minutos de foco, depois 5 de pausa.';
  if(m=t.match(/(?:calcula|quanto é|quanto dá)\s+(.+)/)){const e=m[1].replace(/x/gi,'*').replace(',','.');
    return /^[0-9+\-*/(). %]+$/.test(e)?'Dá '+fmt(Function('return ('+e+')')())+'.':'Conta não reconhecida.';}
  return 'Isso eu pergunto ao cérebro configurado no computador. Aqui no celular eu faço contas, conversões, sorteios, senha forte e lembretes sem internet.';}
-function responder(){resposta.textContent=pedido.value.trim()?pensar(pedido.value):'';}
+async function responder(){const q=pedido.value.trim();if(!q)return;const r=pensar(q);
+ if(!r.startsWith('Isso eu pergunto')){resposta.textContent=r;return;}
+ const ep=localStorage.getItem('nexus-endpoint'),md=localStorage.getItem('nexus-modelo'),ch=localStorage.getItem('nexus-chave');
+ if(!ep||!md||!ch){resposta.textContent='Isso precisa do cérebro: guarde endereço, modelo e sua chave no cartão Cérebro aqui embaixo.';return;}
+ resposta.textContent='Pensando…';
+ try{const resp=await fetch(ep.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ch},body:JSON.stringify({model:md,messages:[{role:'user',content:q}]})});
+ const j=await resp.json();resposta.textContent=j.choices?.[0]?.message?.content||'O cérebro não respondeu direito.';}
+ catch(e){resposta.textContent='Não consegui falar com o cérebro (internet ou chave).';}}
+function salvarCerebro(){localStorage.setItem('nexus-endpoint',endpoint.value.trim());localStorage.setItem('nexus-modelo',modelo.value.trim());localStorage.setItem('nexus-chave',chave.value.trim());chave.value='';cerebroResp.textContent='Guardado só neste celular. Agora pergunte qualquer coisa.';}
+endpoint.value=localStorage.getItem('nexus-endpoint')||'';modelo.value=localStorage.getItem('nexus-modelo')||'';
 function atalho(q){pedido.value=q;responder();}
 pedido.addEventListener('keydown',e=>{if(e.key==='Enter')responder();});
 let itens=JSON.parse(localStorage.getItem('nexus-lembretes')||'[]');

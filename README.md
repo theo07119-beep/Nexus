@@ -40,7 +40,7 @@ O Nexus de celular é um **PWA instalável** (app da web, tela cheia, funciona o
 2. **Android (Chrome):** menu ⋮ → **Instalar app**.
 3. **iPhone/iPad (Safari):** Compartilhar → **Adicionar à Tela de Início**.
 
-Honesto: ainda não há app nas lojas (Play/App Store exigem conta de desenvolvedor e revisão). O PWA é a versão de celular de verdade por enquanto — contas, conversões, sorteios, senha forte e lembretes offline. Pilot no celular não clica em outros apps.
+Honesto: ainda não há app nas lojas (Play/App Store exigem conta de desenvolvedor e revisão). O PWA é a versão de celular de verdade por enquanto — **as mesmas funções locais do computador** (hora/data, calculadora, porcentagem, desconto, média, conversões, tabuada, primo, fatorial, senha forte, cara ou coroa, dado, sorteio, dias até uma data, IMC, lembretes, temporizador, pomodoro e memória) e o **cérebro com a sua chave** guardada só no celular. Única diferença honesta: o Pilot no celular não clica em outros apps (o sistema não deixa), isso é só no PC.
 
 ## Testar sem abrir a janela
 ```bash
