@@ -1,9 +1,9 @@
 # Nexus em cada plataforma (honesto)
 | Plataforma | Como roda hoje | Binário publicado? |
 |---|---|---|
-| Windows | `pip install .` + `nexus`, ou gerar .exe com `build-windows.ps1` | Não ainda |
-| Mac | `pip install .` + `nexus`, ou gerar .app com `build-mac.sh` | Não ainda |
-| Linux | `./iniciar.sh` ou `pip install .`, ou gerar com `build-linux.sh` | Não ainda |
+| Windows | `instalar-windows.bat`, ou gerar .exe com `build-windows.ps1` | ZIP oficial no README |
+| Mac | `instalar-mac.sh`, ou gerar .app com `build-mac.sh` | ZIP oficial no README |
+| Linux | `instalar-linux.sh` ou `./iniciar.sh`, ou gerar com `build-linux.sh` | ZIP oficial no README |
 Nada aqui finge ser instalador pronto: os scripts geram no computador de quem baixa.
 
 ## Automação de instaladores (GitHub Actions)

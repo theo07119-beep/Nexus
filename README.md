@@ -24,12 +24,15 @@ Assistente pessoal **gratuito**, com identidade própria, para **Windows · Mac 
 
 ## Baixar
 
+> **Download oficial (sem Release por enquanto):** baixe o ZIP abaixo — é o Nexus completo, com um instalador separado para cada sistema: `instalar-windows.bat`, `instalar-mac.sh` e `instalar-linux.sh`.
+
 ### 💻 Windows / Mac / Linux
 1. **[⬇️ Baixar o Nexus 1.0.0 (ZIP)](https://github.com/theo07119-beep/Nexus/archive/refs/heads/main.zip)** e descompacte.
 2. Instale o Python 3.11+ de [python.org](https://python.org) (no Windows, marque *"Add Python to PATH"*).
 3. Abra o instalador da sua plataforma:
    - **Windows:** clique duas vezes em `instalar-windows.bat`
-   - **Mac / Linux:** `./instalar-mac-linux.sh` (Linux também: `./iniciar.sh` para rodar direto)
+   - **Mac:** `./instalar-mac.sh`
+   - **Linux:** `./instalar-linux.sh` (ou `./iniciar.sh` para rodar direto sem instalar)
 4. Abra com o comando `nexus`.
 
 > **Instalador/app pronto:** o repositório tem automação (GitHub Actions) que gera o app de Windows, Mac e Linux a cada versão marcada — quando houver uma **Release** publicada aqui, baixe o arquivo da sua plataforma nela. Sem release, os scripts em `packaging/` geram o app no seu computador. Nada aqui finge ser binário pronto.

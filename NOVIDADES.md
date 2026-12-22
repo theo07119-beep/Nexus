@@ -2,6 +2,7 @@
 
 ## 1.0.1 — 2026-12-22
 - Nexus só para computador: Windows, Mac e Linux.
+- Instaladores separados: `instalar-windows.bat`, `instalar-mac.sh`, `instalar-linux.sh`. Download oficial pelo ZIP no README.
 
 ## 0.2.0 — 2026-12-22
 - Repositório novo e limpo, só Nexus.
