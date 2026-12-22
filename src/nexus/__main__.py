@@ -1,9 +1,10 @@
 import sys,time,datetime
-from .render import scene,data_extenso
+from .datas import data_extenso
 def main():
     if "--screenshot" in sys.argv:
         tema="rosto" if "--rosto" in sys.argv else "orbe"
         saida=sys.argv[sys.argv.index("--screenshot")+1]
+        from .render import scene
         scene(tema,hora=time.strftime("%H:%M"),data=data_extenso(datetime.date.today())).save(saida);print(saida)
     elif "--comando" in sys.argv:
         from .funcoes import interpretar

@@ -1,5 +1,9 @@
 # Novidades do Nexus
 
+## 1.0.4 — 2026-12-22
+
+- Interface completa desenhada de forma nativa e leve (sem gerar imagem pesada): orbe de partículas animada e painéis aparecem na hora no Linux, sem ficar preso no modo seguro.
+
 ## 1.0.3 — 2026-12-22
 - Correção da tela preta no Linux: conteúdo visível na hora, cena em segundo plano com cache e modo seguro se a imagem falhar.
 

@@ -1,6 +1,6 @@
 """Funções locais do Nexus: rápidas, sem internet e sem enviar nada sozinho."""
 import ast, datetime, operator, re
-from .render import data_extenso, saudacao
+from .datas import data_extenso, saudacao
 
 _OPS={ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,
       ast.Div:operator.truediv,ast.Mod:operator.mod,ast.Pow:operator.pow,
