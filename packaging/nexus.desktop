@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nexus
+Comment=Presença que escuta. Só responde a você.
+Exec=nexus
+Icon=nexus
+Categories=Utility;
+Terminal=false

@@ -1,24 +1,69 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nexus</title><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d0e11"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0e11"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icone.svg"><link rel="icon" href="icone.svg">
-<style>body{margin:0;background:#0d0e11;color:#e8e6e2;font-family:system-ui,sans-serif;text-align:center;padding:8vh 6vw}
-.orbe{width:180px;height:180px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c9b8ff,#7c4dff 45%,#1a1033 75%);box-shadow:0 0 80px #7c4dff66}
-h1{letter-spacing:.35em}button,input{font-size:1rem;padding:.8rem 1rem;border-radius:12px;border:1px solid #544678;background:#13111c;color:#e8e6e2}
-button{background:#7c4dff;border:0;color:white}li{text-align:left}</style></head>
-<body><div class="orbe"></div><h1>NEXUS</h1><p id="saudacao"></p><p id="relogio" style="font-size:2rem"></p>
-<p>Presença que escuta. Só responde a você.<br>Android: Chrome ⋮ → Instalar app · iPhone: Safari → Compartilhar → Adicionar à Tela de Início</p>
-<input id="conta" inputmode="decimal" placeholder="Calculadora: 12 x 8"> <button onclick="calc()">Calcular</button><p id="resultado"></p>
-<input id="lembrete" placeholder="Novo lembrete local"> <button onclick="add()">Guardar</button><ul id="lista"></ul>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0910;color:#e8e6e2;font-family:system-ui,sans-serif;text-align:center;padding:6vh 6vw 10vh}
+.orbe{width:190px;height:190px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e6dcff,#a884ff 32%,#7c4dff 55%,#1a1033 82%);box-shadow:0 0 90px #7c4dff77,inset -30px -30px 60px #000a;animation:respira 4s ease-in-out infinite}
+@keyframes respira{50%{transform:scale(1.045);box-shadow:0 0 120px #7c4dffaa,inset -30px -30px 60px #000a}}
+h1{letter-spacing:.4em;margin:.7em 0 .1em}.sub{color:#96948f;letter-spacing:.18em;font-size:.72rem}
+#relogio{font-size:2.6rem;font-weight:200;margin:.2em}#saudacao{color:#a88cff}
+.card{background:#13111c;border:1px solid #2c2740;border-radius:18px;padding:18px;margin:16px auto;max-width:520px;text-align:left}
+.card h2{font-size:.8rem;letter-spacing:.25em;color:#a88cff;margin:0 0 12px}
+input{width:100%;font-size:1rem;padding:.85rem 1rem;border-radius:12px;border:1px solid #544678;background:#0d0e11;color:#e8e6e2;margin-bottom:10px}
+button{font-size:1rem;padding:.8rem 1.2rem;border-radius:12px;border:0;background:#7c4dff;color:#fff;width:100%}
+button:active{transform:scale(.98)}li{margin:.4em 0}.resp{min-height:1.4em;color:#d8ccff}
+.atalhos{display:flex;flex-wrap:wrap;gap:8px}.atalhos button{width:auto;background:#1d1930;border:1px solid #544678;font-size:.85rem;padding:.55rem .9rem}
+</style></head><body>
+<div class="orbe"></div><h1>NEXUS</h1><p class="sub">PRESENÇA QUE ESCUTA · SÓ RESPONDE A VOCÊ</p>
+<p id="saudacao"></p><p id="relogio"></p>
+<div class="card"><h2>PERGUNTE AO NEXUS (SEM INTERNET)</h2>
+<input id="pedido" placeholder="Ex.: 20% de 150 · converte 10 km para milhas · tabuada do 7">
+<button onclick="responder()">Perguntar</button><p class="resp" id="resposta"></p>
+<div class="atalhos">
+<button onclick="atalho('que horas são')">Que horas são</button>
+<button onclick="atalho('joga a moeda')">Cara ou coroa</button>
+<button onclick="atalho('rola um dado')">Dado</button>
+<button onclick="atalho('senha forte')">Senha forte</button>
+<button onclick="atalho('pomodoro')">Pomodoro</button>
+</div></div>
+<div class="card"><h2>LEMBRETES NESTE CELULAR</h2>
+<input id="lembrete" placeholder="Novo lembrete local"><button onclick="add()">Guardar</button><ul id="lista"></ul></div>
+<p class="sub">ANDROID: CHROME ⋮ → INSTALAR APP<br>IPHONE: SAFARI → COMPARTILHAR → ADICIONAR À TELA DE INÍCIO</p>
 <script>
 const dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 function tick(){const d=new Date();relogio.textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-saudacao.textContent=(d.getHours()<12?'Bom dia':d.getHours()<18?'Boa tarde':'Boa noite')+' · '+dias[d.getDay()]+', '+d.toLocaleDateString('pt-BR');}
+saudacao.textContent=(d.getHours()<5?'Boa noite':d.getHours()<12?'Bom dia':d.getHours()<18?'Boa tarde':'Boa noite')+' · '+dias[d.getDay()]+', '+d.toLocaleDateString('pt-BR');}
 tick();setInterval(tick,10000);
-function calc(){const e=conta.value.replace(/x/gi,'*').replace(',','.');
-resultado.textContent=/^[0-9+\\-*/(). %]+$/.test(e)?'Dá '+Function('return ('+e+')')():'Conta não reconhecida.';}
+function num(x){return parseFloat(String(x).replace(',','.'))}
+function fmt(v){return Number.isInteger(v)?v:String(Math.round(v*10000)/10000).replace('.',',')}
+const CONV={'km>milhas':.621371,'milhas>km':1.60934,'kg>libras':2.20462,'libras>kg':.453592,'metros>pes':3.28084,'pes>metros':.3048,'cm>polegadas':.393701,'polegadas>cm':2.54,'gb>mb':1024,'mb>gb':1/1024};
+function pensar(t){
+ t=t.toLowerCase().trim();let m;
+ if(/que horas/.test(t))return 'Agora são '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';
+ if(/que dia|data de hoje/.test(t))return 'Hoje é '+dias[new Date().getDay()]+', '+new Date().toLocaleDateString('pt-BR')+'.';
+ if(m=t.match(/converte? ([\d.,]+)\s*(\w+) (?:para|em) (\w+)/)){
+   if(m[2]==='celsius'&&m[3]==='fahrenheit')return fmt(num(m[1])*9/5+32)+' fahrenheit.';
+   if(m[2]==='fahrenheit'&&m[3]==='celsius')return fmt((num(m[1])-32)*5/9)+' celsius.';
+   const f=CONV[m[2]+'>'+m[3]];return f?m[1]+' '+m[2]+' = '+fmt(num(m[1])*f)+' '+m[3]+'.':'Não conheço essa conversão ainda.';}
+ if(m=t.match(/desconto de ([\d.,]+)% (?:em|de) ([\d.,]+)/))return 'Com '+m[1]+'% de desconto, '+m[2]+' vira '+fmt(num(m[2])*(1-num(m[1])/100))+'.';
+ if(m=t.match(/([\d.,]+)\s*% de ([\d.,]+)/))return m[1]+'% de '+m[2]+' é '+fmt(num(m[1])/100*num(m[2]))+'.';
+ if(m=t.match(/m[ée]dia de ([\d.,\s e]+)/)){const n=m[1].match(/\d+(?:[.,]\d+)?/g).map(num);return 'A média é '+fmt(n.reduce((a,b)=>a+b)/n.length)+'.';}
+ if(m=t.match(/tabuada do (\d+)/))return Array.from({length:10},(_,i)=>m[1]+'x'+(i+1)+'='+(m[1]*(i+1))).join(' · ');
+ if(/senha forte|gera uma senha/.test(t)){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$%&*';return 'Senha forte: '+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>a[b%a.length]).join('');}
+ if(/moeda|cara ou coroa/.test(t))return Math.random()<.5?'Cara!':'Coroa!';
+ if(m=t.match(/rola (?:um )?dado(?: de (\d+))?/))return 'Caiu '+(1+Math.floor(Math.random()*(+(m[1]||6))))+'.';
+ if(m=t.match(/sorteia (?:um n[úu]mero )?de (\d+) (?:a|até) (\d+)/))return 'Sorteado: '+(+m[1]+Math.floor(Math.random()*(+m[2]-+m[1]+1)))+'.';
+ if(/pomodoro/.test(t))return 'Pomodoro: 25 minutos de foco, depois 5 de pausa.';
+ if(m=t.match(/(?:calcula|quanto é|quanto dá)\s+(.+)/)){const e=m[1].replace(/x/gi,'*').replace(',','.');
+   return /^[0-9+\-*/(). %]+$/.test(e)?'Dá '+fmt(Function('return ('+e+')')())+'.':'Conta não reconhecida.';}
+ return 'Isso eu pergunto ao cérebro configurado no computador. Aqui no celular eu faço contas, conversões, sorteios, senha forte e lembretes sem internet.';}
+function responder(){resposta.textContent=pedido.value.trim()?pensar(pedido.value):'';}
+function atalho(q){pedido.value=q;responder();}
+pedido.addEventListener('keydown',e=>{if(e.key==='Enter')responder();});
 let itens=JSON.parse(localStorage.getItem('nexus-lembretes')||'[]');
 function mostra(){lista.innerHTML=itens.map(i=>'<li>'+i.replace(/</g,'&lt;')+'</li>').join('');}
 function add(){if(lembrete.value.trim()){itens.push(lembrete.value.trim());localStorage.setItem('nexus-lembretes',JSON.stringify(itens));lembrete.value='';mostra();}}

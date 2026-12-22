@@ -30,3 +30,13 @@ def test_funcoes_locais():
 def test_backup_sem_chave(tmp_path):
     c=Config(tmp_path/'c.json');c.set('chave','segredo')
     assert 'chave' not in backup_sem_segredos(c)
+
+def test_ferramentas_100():
+    assert interpretar('20% de 150')[1]=='20% de 150 é 30.'
+    assert 'milhas' in interpretar('converte 10 km para milhas')[1]
+    assert interpretar('tabuada do 7')[1].startswith('7x1=7')
+    assert interpretar('17 é primo')[1]=='17 é primo.'
+    assert interpretar('fatorial de 5')[1]=='5! = 120'
+    assert interpretar('média de 8, 9 e 10')[1]=='A média é 9.'
+    assert interpretar('ajuda')[0]=='ajuda'
+    assert interpretar('desconto de 10% em 200')[1].endswith('180.')

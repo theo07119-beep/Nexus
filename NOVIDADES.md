@@ -13,3 +13,10 @@
 
 ## 0.1.2 — 2026-12-21
 - Lançamento: orbe roxa séria como tema principal, rosto afastado opcional, Pilot só com "sim", cérebro com a sua chave de API.
+
+## 1.0.0 — 2026-12-22
+- Primeira versão tunada: caixa de ferramentas local completa (porcentagem, desconto, média, conversões, tabuada, primo, fatorial, senha forte, moeda, dado, sorteio, dias até data, IMC, pomodoro, ajuda).
+- Instaladores: scripts de instalação Windows/Mac/Linux + automação GitHub Actions que gera o app das 3 plataformas a cada tag de versão (Release).
+- Celular: PWA polido com orbe animada, perguntas locais, atalhos e lembretes offline.
+- Atualização de verdade: verifica a última Release no GitHub.
+- README novo. Design da tela principal mantido (base aprovada, sem mudança drástica).
