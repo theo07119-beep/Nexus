@@ -1,8 +1,11 @@
 # Novidades do Nexus
 
+## 1.0.1 — 2026-12-22
+- Nexus só para computador: Windows, Mac e Linux.
+
 ## 0.2.0 — 2026-12-22
 - Repositório novo e limpo, só Nexus.
-- Todas as plataformas: Windows, Mac e Linux no computador; Android e iOS via PWA instalável (docs/pwa), sem inventar app de loja.
+- Windows, Mac e Linux no computador.
 - Funções locais novas: hora/data por extenso, calculadora segura, lembretes, temporizador e memória local.
 - Design igual ao da 0.1.3 (não mexido).
 
@@ -17,6 +20,5 @@
 ## 1.0.0 — 2026-12-22
 - Primeira versão tunada: caixa de ferramentas local completa (porcentagem, desconto, média, conversões, tabuada, primo, fatorial, senha forte, moeda, dado, sorteio, dias até data, IMC, pomodoro, ajuda).
 - Instaladores: scripts de instalação Windows/Mac/Linux + automação GitHub Actions que gera o app das 3 plataformas a cada tag de versão (Release).
-- Celular: PWA polido com orbe animada, perguntas locais, atalhos e lembretes offline.
 - Atualização de verdade: verifica a última Release no GitHub.
 - README novo. Design da tela principal mantido (base aprovada, sem mudança drástica).
