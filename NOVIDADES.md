@@ -1,5 +1,9 @@
 # Novidades do Nexus
 
+## 1.0.5 — 2026-12-22
+
+- Interface refeita igual à foto aprovada (mockup v8): presença de partículas séria em grafite e dourado, painéis 01–06 de vidro fumê e log inferior. A presença vai embutida no app, então abre leve e na hora no Linux, sem tela preta nem modo seguro feio.
+
 ## 1.0.4 — 2026-12-22
 
 - Interface completa desenhada de forma nativa e leve (sem gerar imagem pesada): orbe de partículas animada e painéis aparecem na hora no Linux, sem ficar preso no modo seguro.

@@ -32,9 +32,11 @@ jobs:
         shell: python
         run: |
           import subprocess, sys
+          import os
           cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm",
                  "--onefile", "--name", "Nexus", "--paths", "src",
-                                  "packaging/launcher.py"]
+                 "--add-data", "src/nexus/assets" + os.pathsep + "nexus/assets",
+                 "packaging/launcher.py"]
           if sys.platform.startswith("win") or sys.platform == "darwin":
               cmd.insert(4, "--windowed")
           subprocess.run(cmd, check=True)
