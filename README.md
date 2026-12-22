@@ -25,7 +25,7 @@ Assistente pessoal **gratuito**, com identidade própria, para **Windows · Mac 
 ## Baixar
 
 ### 💻 Windows / Mac / Linux
-1. Clique em **Code → Download ZIP** e descompacte.
+1. **[⬇️ Baixar o Nexus 1.0.0 (ZIP)](https://github.com/theo07119-beep/Nexus/archive/refs/heads/main.zip)** e descompacte.
 2. Instale o Python 3.11+ de [python.org](https://python.org) (no Windows, marque *"Add Python to PATH"*).
 3. Abra o instalador da sua plataforma:
    - **Windows:** clique duas vezes em `instalar-windows.bat`
@@ -36,7 +36,7 @@ Assistente pessoal **gratuito**, com identidade própria, para **Windows · Mac 
 
 ### 📱 Android e iOS
 O Nexus de celular é um **PWA instalável** (app da web, tela cheia, funciona offline), em `docs/pwa/`:
-1. Abra o endereço publicado (GitHub Pages: Settings → Pages → branch `main`, pasta `/docs`).
+1. **[📱 Abrir o Nexus no celular](https://theo07119-beep.github.io/Nexus/pwa/)**
 2. **Android (Chrome):** menu ⋮ → **Instalar app**.
 3. **iPhone/iPad (Safari):** Compartilhar → **Adicionar à Tela de Início**.
 
