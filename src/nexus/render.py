@@ -49,7 +49,7 @@ def orb(img,cx,cy,R,t=0):
     layer=Image.new("RGBA",img.size,(0,0,0,0));d=ImageDraw.Draw(layer)
     # clusters p/ vazios escuros (não bola de glitter uniforme)
     clusters=[(rnd.uniform(-.62,.62),rnd.uniform(-.62,.62),rnd.uniform(.18,.42)) for _ in range(26)]
-    for i in range(34000):
+    for i in range(14000):
         if rnd.random()<0.72:
             gx,gy,gs=rnd.choice(clusters);x=rnd.gauss(gx,gs*.55);y=rnd.gauss(gy,gs*.55)
         else:

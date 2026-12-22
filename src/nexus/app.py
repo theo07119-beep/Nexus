@@ -13,18 +13,49 @@ class Nexus(tk.Tk):
         self.geometry("1280x800");self.minsize(960,600)
         self.cfg=Config();self.pilot=Pilot();self.estado="OUVINDO"
         self.canvas=tk.Canvas(self,highlightthickness=0,bg="#0d0e11");self.canvas.pack(fill="both",expand=True)
-        self.canvas.bind("<Configure>",lambda e:self.desenhar())
+        self._cache={};self._job=None;self._gerando=False
+        self.canvas.bind("<Configure>",lambda e:self.agendar())
+        self.fallback();self.after(60,self.desenhar)
         self.canvas.bind("<Button-1>",self.clique)
         self.bind("<Escape>",lambda e:self.pilot.parar() or self.estado_set("PARADO"))
         self.after(1000,self.relogio)
     def estado_set(self,e):self.estado=e;self.desenhar()
     def relogio(self):self.desenhar();self.after(10000,self.relogio)
+    def fallback(self,msg="Carregando o Nexus…"):
+        # Conteúdo nativo imediato: nunca tela preta vazia, mesmo se a
+        # imagem pesada demorar/falhar (lição do Vértice no PC do Theo).
+        w,h=max(self.canvas.winfo_width(),960),max(self.canvas.winfo_height(),600)
+        c=self.canvas;c.delete("all");c.configure(bg="#17131f")
+        c.create_oval(w/2-150,h/2-190,w/2+150,h/2+110,fill="#4b2a8f",outline="#b79cff",width=3)
+        c.create_text(60,55,anchor="nw",text="N E X U S",fill="#f2efff",font=("DejaVu Sans",30,"bold"))
+        c.create_text(w/2,h/2+145,text=msg,fill="#f2efff",font=("DejaVu Sans",20,"bold"))
+        c.create_text(w/2,h/2+185,text="Se esta tela ficar, clique para abrir as configurações.",fill="#cfc8e8",font=("DejaVu Sans",13))
+        self.sx,self.sy=w/W,h/H;self.update_idletasks()
+    def agendar(self):
+        if self._job:self.after_cancel(self._job)
+        self._job=self.after(220,self.desenhar)
     def desenhar(self):
+        self._job=None
         w,h=max(self.canvas.winfo_width(),320),max(self.canvas.winfo_height(),200)
-        img=scene(self.cfg.get("tema"),self.estado,time.strftime("%H:%M"),"conectado" if self.cfg.get("chave") or self.cfg.get("provedor")=="ollama" else "configure",data_extenso(datetime.date.today()))
-        img=img.resize((w,h));self.foto=ImageTk.PhotoImage(img)
-        self.canvas.delete("all");self.canvas.create_image(0,0,anchor="nw",image=self.foto)
-        self.sx,self.sy=w/W,h/H
+        chave=(self.cfg.get("tema"),self.estado,time.strftime("%H:%M"),"conectado" if self.cfg.get("chave") or self.cfg.get("provedor")=="ollama" else "configure",data_extenso(datetime.date.today()))
+        img=self._cache.get(chave)
+        if img is None:
+            if not self._gerando:
+                self._gerando=True
+                def gerar():
+                    try:
+                        nova=scene(*chave)
+                        self.after(0,lambda:(self._cache.__setitem__(chave,nova),setattr(self,"_gerando",False),self.desenhar()))
+                    except Exception:
+                        self.after(0,lambda:(setattr(self,"_gerando",False),self.fallback("Nexus aberto — modo seguro")))
+                threading.Thread(target=gerar,daemon=True).start()
+            return
+        try:
+            foto=ImageTk.PhotoImage(img.resize((w,h)))
+        except Exception:
+            self.fallback("Nexus aberto — modo seguro");return
+        self.foto=foto;self.canvas.delete("all");self.canvas.create_image(0,0,anchor="nw",image=self.foto)
+        self.sx,self.sy=w/W,h/H;self.update_idletasks()
     def clique(self,e):
         x,y=e.x/self.sx,e.y/self.sy
         if 1060<x<1216 and 718<y<800:self.pilot_demo()

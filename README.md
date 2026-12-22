@@ -6,7 +6,7 @@
 
 Assistente pessoal **gratuito**, com identidade própria, para **Windows · Mac · Linux** — só computador.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-1.0.2-7c4dff) ![plataformas](https://img.shields.io/badge/plataformas-3-13111c) ![licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-13111c)
+![versão](https://img.shields.io/badge/vers%C3%A3o-1.0.3-7c4dff) ![plataformas](https://img.shields.io/badge/plataformas-3-13111c) ![licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-13111c)
 
 </div>
 
@@ -54,4 +54,4 @@ python -m nexus --screenshot prova.png
 
 ---
 
-<div align="center">Feito para ser leve, bonito e seu. **Nexus 1.0.2**</div>
+<div align="center">Feito para ser leve, bonito e seu. **Nexus 1.0.3**</div>

@@ -1,5 +1,8 @@
 # Novidades do Nexus
 
+## 1.0.3 — 2026-12-22
+- Correção da tela preta no Linux: conteúdo visível na hora, cena em segundo plano com cache e modo seguro se a imagem falhar.
+
 ## 1.0.2 — 2026-12-22
 - Correção: o app baixado não abria (o executável quebrava na importação e fechava sem mostrar nada). Agora é um arquivo único `Nexus` pra abrir com dois cliques, testado abrindo antes de publicar.
 
