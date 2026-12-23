@@ -1,5 +1,9 @@
 # Novidades do Nexus
 
+## 1.0.6 — 2026-12-23
+
+- Painel "Seu dia" vivo: mostra a data por extenso, a hora atual e o próximo pico real (10h/12h/14h/17h30/20h) com quanto falta — antes era fixo em 14:00/17:30 e a data nem aparecia. Visual igual ao aprovado, só os dados ficaram de verdade.
+
 ## 1.0.5 — 2026-12-22
 
 - Interface refeita igual à foto aprovada (mockup v8): presença de partículas séria em grafite e dourado, painéis 01–06 de vidro fumê e log inferior. A presença vai embutida no app, então abre leve e na hora no Linux, sem tela preta nem modo seguro feio.

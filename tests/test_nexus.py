@@ -17,7 +17,7 @@ def test_data_extenso():
     assert data_extenso(datetime.date(2026,12,22))=='terça-feira, 22 de dezembro'
     assert data_extenso(datetime.date(2027,1,1))=='sexta-feira, 1 de janeiro'
 def test_cenas():
-    assert scene('rosto').size==(1600,1000);assert scene('orbe').size==(1600,1000)
+    assert scene('rosto').size==(1920,1200);assert scene('orbe').size==(1920,1200)
 
 from nexus.funcoes import interpretar,calcular,backup_sem_segredos
 def test_funcoes_locais():
@@ -40,3 +40,10 @@ def test_ferramentas_100():
     assert interpretar('média de 8, 9 e 10')[1]=='A média é 9.'
     assert interpretar('ajuda')[0]=='ajuda'
     assert interpretar('desconto de 10% em 200')[1].endswith('180.')
+
+from nexus.render import proximo_pico
+def test_proximo_pico():
+    assert proximo_pico('09:30')==('10:00','próximo pico · em 30 min')
+    assert proximo_pico('10:18')==('12:00','próximo pico · em 1h42')
+    assert proximo_pico('17:00')==('17:30','próximo pico · em 30 min')
+    assert proximo_pico('20:00')[0]=='10:00' and 'amanhã' in proximo_pico('20:00')[1]

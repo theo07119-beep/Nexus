@@ -18,6 +18,20 @@ MESES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "a
 def data_extenso(dt):
     return f"{DIAS[dt.weekday()]}, {dt.day} de {MESES[dt.month-1]}"
 
+PICOS = ((10,0),(12,0),(14,0),(17,30),(20,0))  # picos reais do Theo
+def proximo_pico(hora):
+    """(rotulo, detalhe) do proximo pico a partir da hora HH:MM."""
+    try: h,m = (int(x) for x in str(hora).split(":")[:2])
+    except Exception: h,m = 12,0
+    agora = h*60+m
+    for ph,pm in PICOS:
+        if ph*60+pm > agora:
+            falta = ph*60+pm-agora
+            detalhe = f"em {falta//60}h{falta%60:02d}" if falta>=60 else f"em {falta} min"
+            return f"{ph:02d}:{pm:02d}", "próximo pico · "+detalhe
+    falta = 24*60-agora+PICOS[0][0]*60
+    return "10:00", f"amanhã · em {falta//60}h{falta%60:02d}"
+
 def saudacao(hora):
     try: h = int(str(hora).split(":")[0])
     except Exception: h = 12
@@ -152,7 +166,9 @@ def scene(tema="presenca", estado="OUVINDO", hora="13:19", cerebro="conectado", 
     # seu dia + botões
     dd = panel(1248, 576, 620, 176); head_panel(dd, 1280, 598, "06", "SEU DIA")
     dd.text((1280, 638), saudacao(hora) + ". Tudo pronto.", font=font("Light", 26), fill=INK)
-    for x, a, b in [(1280, "14:00", "vídeo do curso"), (1470, "17:30", "próximo pico"), (1660, "Loja", "42 vídeos no ar")]:
+    if data: tracked(dd, (1836, 646), data, font("Regular", 14), FAINT, anchor="ra")
+    pico, pico_detalhe = proximo_pico(hora)
+    for x, a, b in [(1280, pico, pico_detalhe), (1470, hora, "agora, ao vivo"), (1660, "Loja", "42 vídeos no ar")]:
         dd.text((x, 690), a, font=font("SemiBold", 24), fill=ACC)
         dd.text((x, 722), b, font=font("Regular", 14), fill=FAINT)
     for i, (a, b) in enumerate([("Pilot", "clique por mim"), ("Formas", "vire um cachorro"), ("Segurança", "só a sua voz")]):
