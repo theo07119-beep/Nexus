@@ -32,6 +32,34 @@ def proximo_pico(hora):
     falta = 24*60-agora+PICOS[0][0]*60
     return "10:00", f"amanhã · em {falta//60}h{falta%60:02d}"
 
+ESPECIAIS = ((12,25,"Natal"),(1,1,"Ano Novo"),(2,14,"Aniversário"))
+def proxima_data_especial(hoje):
+    """(titulo, detalhe) da proxima data especial a partir de hoje (date)."""
+    import datetime as _dt
+    if hoje is None: hoje = _dt.date.today()
+    cands = []
+    for mes, dia, nome in ESPECIAIS:
+        for ano in (hoje.year, hoje.year+1):
+            alvo = _dt.date(ano, mes, dia)
+            if alvo >= hoje: cands.append((alvo, nome)); break
+    alvo, nome = min(cands)
+    falta = (alvo - hoje).days
+    detalhe = "é hoje" if falta == 0 else "amanhã" if falta == 1 else f"em {falta} dias"
+    return nome, detalhe
+
+def progresso_pico(hora):
+    """Fracao 0-1 do caminho entre o pico anterior e o proximo."""
+    try: h,m = (int(x) for x in str(hora).split(":")[:2])
+    except Exception: h,m = 12,0
+    agora = h*60+m
+    marcos = [ph*60+pm for ph,pm in PICOS]
+    for i, marco in enumerate(marcos):
+        if marco > agora:
+            antes = marcos[i-1] if i else marcos[-1]-24*60
+            return max(0.0, min(1.0, (agora-antes)/(marco-antes)))
+    antes, marco = marcos[-1], marcos[0]+24*60
+    return max(0.0, min(1.0, (agora-antes)/(marco-antes)))
+
 def saudacao(hora):
     try: h = int(str(hora).split(":")[0])
     except Exception: h = 12
@@ -82,7 +110,7 @@ def _fundo():
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(120)))
     return img
 
-def scene(tema="presenca", estado="OUVINDO", hora="13:19", cerebro="conectado", data=""):
+def scene(tema="presenca", estado="OUVINDO", hora="13:19", cerebro="conectado", data="", hoje=None):
     img = _fundo()
     d = ImageDraw.Draw(img)
 
@@ -168,9 +196,11 @@ def scene(tema="presenca", estado="OUVINDO", hora="13:19", cerebro="conectado", 
     dd.text((1280, 638), saudacao(hora) + ". Tudo pronto.", font=font("Light", 26), fill=INK)
     if data: tracked(dd, (1836, 646), data, font("Regular", 14), FAINT, anchor="ra")
     pico, pico_detalhe = proximo_pico(hora)
-    for x, a, b in [(1280, pico, pico_detalhe), (1470, hora, "agora, ao vivo"), (1660, "Loja", "42 vídeos no ar")]:
-        dd.text((x, 690), a, font=font("SemiBold", 24), fill=ACC)
-        dd.text((x, 722), b, font=font("Regular", 14), fill=FAINT)
+    especial, especial_detalhe = proxima_data_especial(hoje)
+    for x, a, b in [(1280, pico, pico_detalhe), (1470, hora, "agora, ao vivo"), (1660, especial, especial_detalhe)]:
+        dd.text((x, 686), a, font=font("SemiBold", 24), fill=ACC)
+        dd.text((x, 716), b, font=font("Regular", 14), fill=FAINT)
+    bar(dd, 1280, 742, 556, progresso_pico(hora))  # caminho ate o proximo pico
     for i, (a, b) in enumerate([("Pilot", "clique por mim"), ("Formas", "vire um cachorro"), ("Segurança", "só a sua voz")]):
         x = 1248 + i * 212; dd = panel(x, 768, 196, 82)
         dd.text((x + 98, 786), a, font=font("SemiBold", 20), fill=INK, anchor="ma")

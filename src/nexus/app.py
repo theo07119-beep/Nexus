@@ -41,10 +41,11 @@ class Nexus(tk.Tk):
     def _imagem_cena(self):
         hora = time.strftime("%H:%M")
         cerebro = "conectado" if self.cfg.get("chave") or self.cfg.get("provedor") == "ollama" else "configure"
-        chave = (hora, self.estado, cerebro)
+        hoje = datetime.date.today()
+        chave = (hora, self.estado, cerebro, hoje)
         if chave != self._chave:
             self._cena = scene(estado=self.estado, hora=hora, cerebro=cerebro,
-                               data=data_extenso(datetime.date.today()))
+                               data=data_extenso(hoje), hoje=hoje)
             self._chave = chave
         return self._cena
 

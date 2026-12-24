@@ -1,5 +1,9 @@
 # Novidades do Nexus
 
+## 1.0.7 — 2026-12-24
+
+- Painel "Seu dia" sem dado fixo: o lugar do antigo "Loja · 42 vídeos no ar" agora mostra a próxima data especial de verdade (Natal, Ano Novo ou aniversário) com quantos dias faltam, e uma barra dourada mostra o caminho até o próximo pico. Perguntar "quantos dias faltam para o Natal?" também responde na hora, sem internet. Visual aprovado mantido.
+
 ## 1.0.6 — 2026-12-23
 
 - Painel "Seu dia" vivo: mostra a data por extenso, a hora atual e o próximo pico real (10h/12h/14h/17h30/20h) com quanto falta — antes era fixo em 14:00/17:30 e a data nem aparecia. Visual igual ao aprovado, só os dados ficaram de verdade.

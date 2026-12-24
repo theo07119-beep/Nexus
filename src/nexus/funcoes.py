@@ -75,11 +75,19 @@ def interpretar_extra(t,texto,agora):
     m=re.search(r"imc (?:de )?([\d.,]+) ?kg (?:e )?([\d.,]+) ?m",t)
     if m:
         imc=_num(m.group(1))/(_num(m.group(2))**2); return "imc",f"Seu IMC é {_fmt(imc)}."
+    m=re.search(r"quantos dias (?:faltam )?para (?:o )?(natal|ano novo|meu anivers[áa]rio)",t)
+    if m:
+        nome=m.group(1); mes,dia={"natal":(12,25),"ano novo":(1,1)}.get(nome,(2,14))
+        alvo=datetime.date(agora.year,mes,dia)
+        if alvo<agora.date(): alvo=datetime.date(agora.year+1,mes,dia)
+        falta=(alvo-agora.date()).days
+        rotulo="seu aniversário" if "anivers" in nome else "o "+nome
+        return "especial",f"Para {rotulo}: {'é hoje!' if falta==0 else 'é amanhã!' if falta==1 else f'faltam {falta} dias.'}"
     if "pomodoro" in t: return "pomodoro","Pomodoro pronto: 25 minutos de foco, depois 5 de pausa. Eu aviso no fim."
     if re.search(r"\bajuda\b|o que voc[êe] (?:sabe|faz)",t):
         return "ajuda",("Sei fazer sem internet: hora/data, calculadora, porcentagem, desconto, média, "
           "conversões (km, kg, celsius...), tabuada, primo, fatorial, senha forte, moeda, dado, sorteio, "
-          "dias até uma data, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
+          "dias até uma data e até o Natal/Ano Novo/aniversário, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
     return None,""
 
 def interpretar(texto, agora=None):

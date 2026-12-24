@@ -47,3 +47,13 @@ def test_proximo_pico():
     assert proximo_pico('10:18')==('12:00','próximo pico · em 1h42')
     assert proximo_pico('17:00')==('17:30','próximo pico · em 30 min')
     assert proximo_pico('20:00')[0]=='10:00' and 'amanhã' in proximo_pico('20:00')[1]
+
+from nexus.render import proxima_data_especial, progresso_pico
+def test_data_especial_e_progresso():
+    assert proxima_data_especial(datetime.date(2026,12,24))==('Natal','amanhã')
+    assert proxima_data_especial(datetime.date(2026,12,25))==('Natal','é hoje')
+    assert proxima_data_especial(datetime.date(2026,12,26))==('Ano Novo','em 6 dias')
+    assert proxima_data_especial(datetime.date(2027,1,2))==('Aniversário','em 43 dias')
+    assert progresso_pico('11:00')==0.5 and progresso_pico('10:00')==0.0
+    assert 0 < progresso_pico('21:00') < 1
+    assert interpretar('quantos dias faltam para o natal', datetime.datetime(2026,12,24,10,0))[1]=='Para o natal: é amanhã!'
