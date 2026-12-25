@@ -68,8 +68,10 @@ jobs:
           open("dist/LEIA-ME.txt", "w", encoding="utf-8").write(leia)
           if sys.platform.startswith("linux"):
               for arq in ("instalar-nexus.sh", "Instalar-Nexus.desktop", "nexus.png"):
-                  shutil.copy(os.path.join("packaging", arq), os.path.join("dist", arq))
-                  os.chmod(os.path.join("dist", arq), 0o755)
+                  origem = os.path.join("packaging", arq)
+                  if os.path.exists(origem):
+                      shutil.copy(origem, os.path.join("dist", arq))
+                      os.chmod(os.path.join("dist", arq), 0o755)
           if sys.platform.startswith("linux"):
               with tarfile.open(nome + ".tar.gz", "w:gz") as t:
                   for item in sorted(os.listdir("dist")):
