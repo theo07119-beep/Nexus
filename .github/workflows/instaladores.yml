@@ -28,6 +28,9 @@ jobs:
       # Um arquivo só pra abrir: --onefile. Entrada é packaging/launcher.py
       # (usar src/nexus/__main__.py quebra os imports relativos no app
       # empacotado e ele fecha sem abrir — bug da v1.0.1 no Linux).
+      # SEM --add-data: os assets vão embutidos em src/nexus/assets_data.py
+      # (base64), que o PyInstaller já inclui como módulo. Apontar pra uma
+      # pasta src/nexus/assets inexistente quebra o build (v1.0.8, 1ª vez).
       - name: Gerar o app (arquivo único)
         shell: python
         run: |
@@ -35,7 +38,6 @@ jobs:
           import os
           cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm",
                  "--onefile", "--name", "Nexus", "--paths", "src",
-                 "--add-data", "src/nexus/assets" + os.pathsep + "nexus/assets",
                  "packaging/launcher.py"]
           if sys.platform.startswith("win") or sys.platform == "darwin":
               cmd.insert(4, "--windowed")
