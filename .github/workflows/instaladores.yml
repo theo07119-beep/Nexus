@@ -32,9 +32,10 @@ jobs:
         shell: python
         run: |
           import subprocess, sys
+          import os
           cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm",
                  "--onefile", "--name", "Nexus", "--paths", "src",
-                 "--hidden-import", "PIL.ImageTk",
+                 "--add-data", "src/nexus/assets" + os.pathsep + "nexus/assets",
                  "packaging/launcher.py"]
           if sys.platform.startswith("win") or sys.platform == "darwin":
               cmd.insert(4, "--windowed")
@@ -59,15 +60,18 @@ jobs:
         run: |
           import os, shutil, sys, tarfile, zipfile
           nome = os.environ["NOME"]
-          leia = ("NEXUS — como abrir\n"
+          leia = ("NEXUS — como instalar (sem comando nenhum)\n"
                   "1. Descompacte esta pasta.\n"
-                  "2. Abra o arquivo Nexus (Windows: Nexus.exe) com dois cliques.\n"
-                  "   Linux, se nao abrir: clique com o botao direito no Nexus >\n"
-                  "   Propriedades > Permissoes > Permitir executar. Ou no terminal:\n"
-                  "   chmod +x Nexus && ./Nexus\n"
-                  "Nao precisa instalar Python. Se der erro, ele grava\n"
-                  "nexus-erro.txt na sua pasta pessoal.\n")
+                  "2. Linux: dois cliques em Instalar-Nexus (se pedir, Confiar e executar).\n"
+                  "   Windows/Mac: dois cliques no Nexus (Nexus.exe / Nexus.app).\n"
+                  "Pronto: instala, ganha icone e abre sozinho.\n")
           open("dist/LEIA-ME.txt", "w", encoding="utf-8").write(leia)
+          if sys.platform.startswith("linux"):
+              for arq in ("instalar-nexus.sh", "Instalar-Nexus.desktop", "nexus.png"):
+                  origem = os.path.join("packaging", arq)
+                  if os.path.exists(origem):
+                      shutil.copy(origem, os.path.join("dist", arq))
+                      os.chmod(os.path.join("dist", arq), 0o755)
           if sys.platform.startswith("linux"):
               with tarfile.open(nome + ".tar.gz", "w:gz") as t:
                   for item in sorted(os.listdir("dist")):
