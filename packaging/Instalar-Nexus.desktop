@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar o Nexus
+Comment=Dois cliques: instala e abre o Nexus
+Exec=sh -c "cd \"$(dirname \"%k\")\" && ./instalar-nexus.sh"
+Icon=nexus.png
+Terminal=false
+Categories=Utility;

@@ -1,5 +1,10 @@
 # Novidades do Nexus
 
+## 1.0.8 — 2026-12-24
+
+- Correção da tela morta feia ("Nexus aberto — clique para configurações"): a interface aprovada agora é desenhada nativa, sem depender de imagem/Pillow, e abre bonita direto na primeira vez — bolinha roxa de partículas como tema principal, painéis 01-06, botão ⚙ CONFIGURAÇÕES visível e rosto dourado afastado em Configurações → Temas. Sem cérebro configurado, abre mesmo assim com aviso dentro da própria tela.
+- Instalador Linux de dois cliques dentro do pacote (Instalar-Nexus): instala, cria ícone no menu de aplicativos e abre sozinho, sem colar comando.
+
 ## 1.0.7 — 2026-12-24
 
 - Painel "Seu dia" sem dado fixo: o lugar do antigo "Loja · 42 vídeos no ar" agora mostra a próxima data especial de verdade (Natal, Ano Novo ou aniversário) com quantos dias faltam, e uma barra dourada mostra o caminho até o próximo pico. Perguntar "quantos dias faltam para o Natal?" também responde na hora, sem internet. Visual aprovado mantido.

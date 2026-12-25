@@ -1,5 +1,5 @@
 import json,urllib.request
-VERSAO="1.0.7"
+VERSAO="1.0.8"
 URL="https://api.github.com/repos/theo07119-beep/Nexus/releases/latest"
 def verificar(url=URL):
     try:
