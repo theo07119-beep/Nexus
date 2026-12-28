@@ -100,3 +100,12 @@ def test_mmc_mdc_2026_12_28():
     assert interpretar('mdc de 12 e 18')[1]=='O MDC de 12 e 18 é 6.'
     assert interpretar('mmc de 2, 3 e 5')[1]=='O MMC de 2, 3 e 5 é 30.'
     assert 'MMC e MDC' in interpretar('ajuda')[1]
+
+def test_reforco_2026_12_28():
+    assert interpretar('simplifica 12/18')[1]=='12/18 simplificada é 2/3.'
+    assert interpretar('divisores de 12')[1]=='Os divisores de 12 são: 1, 2, 3, 4, 6, 12.'
+    assert interpretar('área do quadrado lado 5')[1]=='A área do quadrado de lado 5 é 25.'
+    assert interpretar('área do retângulo 3 por 4')[1]=='A área do retângulo 3 por 4 é 12.'
+    assert interpretar('área do triângulo base 6 altura 4')[1]=='A área do triângulo de base 6 e altura 4 é 12.'
+    assert interpretar('perímetro do retângulo 3 por 4')[1]=='O perímetro do retângulo 3 por 4 é 14.'
+    assert 'área e perímetro' in interpretar('ajuda')[1]

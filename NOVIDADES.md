@@ -6,7 +6,7 @@
 
 - 2026-12-26: comandos locais novos sem internet — "raiz quadrada de 144", "2 elevado a 10", "9 ao quadrado", "5 ao cubo" e conversão de tempo ("converte 2 horas para minutos").
 - 2026-12-27: calendário falado sem internet — "que dia da semana é 31/12/2026?", "daqui a 5 dias", "há 2 semanas atrás" e "quantos dias tem fevereiro de 2028?".
-- 2026-12-28: matemática da escola sem internet — "MMC de 4 e 6", "MDC de 12 e 18" e até três ou mais números de uma vez.
+- 2026-12-28: matemática da escola sem internet — "MMC de 4 e 6", "MDC de 12 e 18" e até três ou mais números de uma vez. Reforço no mesmo dia: "simplifica 12/18", "divisores de 12", área (quadrado, retângulo, triângulo, círculo) e perímetro falados, sem internet.
 
 ## 1.0.8 — 2026-12-24
 

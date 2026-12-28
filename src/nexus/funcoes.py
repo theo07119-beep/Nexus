@@ -133,11 +133,35 @@ def interpretar_extra(t,texto,agora):
                 for n in nums[1:]: v=v*n//math.gcd(v,n)
             lista=", ".join(str(n) for n in nums[:-1])+f" e {nums[-1]}"
             return m.group(1),f"O {m.group(1).upper()} de {lista} é {v}."
+    # reforço 2026-12-28: fração, divisores, área e perímetro (escola, sem internet)
+    m=re.search(r"simplifica(?:r)? (?:a fra[çc][ãa]o )?(\d+)\s*/\s*(\d+)",t)
+    if m:
+        a,b=int(m.group(1)),int(m.group(2))
+        if b==0: return "fracao","Não dá pra dividir por zero."
+        g=math.gcd(a,b); return "fracao",f"{a}/{b} simplificada é {a//g}/{b//g}."
+    m=re.search(r"divisores de (\d+)",t)
+    if m:
+        n=int(m.group(1))
+        if n<1 or n>100000: return "divisores","Me passa um número de 1 a 100 mil."
+        divs=[i for i in range(1,n+1) if n%i==0]
+        return "divisores",f"Os divisores de {n} são: {', '.join(map(str,divs))}."
+    m=re.search(r"[áa]rea do quadrado (?:de )?lado ([\d.,]+)",t)
+    if m: v=_num(m.group(1)); return "area",f"A área do quadrado de lado {_fmt(v)} é {_fmt(v*v)}."
+    m=re.search(r"[áa]rea do ret[âa]ngulo ([\d.,]+) (?:por|x) ([\d.,]+)",t)
+    if m: a,b=_num(m.group(1)),_num(m.group(2)); return "area",f"A área do retângulo {_fmt(a)} por {_fmt(b)} é {_fmt(a*b)}."
+    m=re.search(r"[áa]rea do tri[âa]ngulo base ([\d.,]+) altura ([\d.,]+)",t)
+    if m: a,b=_num(m.group(1)),_num(m.group(2)); return "area",f"A área do triângulo de base {_fmt(a)} e altura {_fmt(b)} é {_fmt(a*b/2)}."
+    m=re.search(r"[áa]rea do c[íi]rculo (?:de )?raio ([\d.,]+)",t)
+    if m: v=_num(m.group(1)); return "area",f"A área do círculo de raio {_fmt(v)} é {_fmt(math.pi*v*v)}."
+    m=re.search(r"per[íi]metro do quadrado (?:de )?lado ([\d.,]+)",t)
+    if m: v=_num(m.group(1)); return "perimetro",f"O perímetro do quadrado de lado {_fmt(v)} é {_fmt(4*v)}."
+    m=re.search(r"per[íi]metro do ret[âa]ngulo ([\d.,]+) (?:por|x) ([\d.,]+)",t)
+    if m: a,b=_num(m.group(1)),_num(m.group(2)); return "perimetro",f"O perímetro do retângulo {_fmt(a)} por {_fmt(b)} é {_fmt(2*(a+b))}."
     if "pomodoro" in t: return "pomodoro","Pomodoro pronto: 25 minutos de foco, depois 5 de pausa. Eu aviso no fim."
     if re.search(r"\bajuda\b|o que voc[êe] (?:sabe|faz)",t):
         return "ajuda",("Sei fazer sem internet: hora/data, calculadora, porcentagem, desconto, média, "
           "conversões (km, kg, celsius, horas...), tabuada, primo, fatorial, raiz quadrada, potência, senha forte, moeda, dado, sorteio, "
-          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
+          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, simplificar fração, divisores, área e perímetro, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
     return None,""
 
 def interpretar(texto, agora=None):
