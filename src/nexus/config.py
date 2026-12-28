@@ -4,7 +4,7 @@ def data_dir():
     if os.name=='nt': base=Path(os.environ.get('APPDATA',Path.home()))/'Nexus'
     else: base=Path(os.environ.get('XDG_CONFIG_HOME',Path.home()/'.config'))/'nexus'
     base.mkdir(parents=True,exist_ok=True); return base
-DEFAULTS={"tema":"orbe","provedor":"gemini","modelo":"","chave":"","email":"","memoria":[],"lembretes":[],"voz":"padrao","wake":True,"voice_id":False,"pilot_confirmar":True,"atualizacao_disponivel":False}
+DEFAULTS={"tema":"orbe","provedor":"gemini","modelo":"","chave":"","email":"","memoria":[],"lembretes":[],"voz":"faber","autostart":True,"segundo_plano":True,"wake":True,"voice_id":False,"pilot_confirmar":True,"atualizacao_disponivel":False}
 class Config:
     def __init__(self,path=None):
         self.path=Path(path) if path else data_dir()/'config.json'; self.d=dict(DEFAULTS)

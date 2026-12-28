@@ -1,5 +1,13 @@
 # Novidades do Nexus
 
+## 1.0.9 — publicada em 2026-12-28
+
+- Correção completa do julgamento do Theo na 1.0.8 ("tá horrível, tudo travado, sem tela de entrada, interface feia e cortada, config feia, bolinha feia, rosto feio, sem ícone, não responde fechado, não troca a voz; deixa igual à foto"): cada tela agora é uma imagem pré-renderizada em cache igual à foto aprovada (bolinha roxa densa principal, rosto dourado afastado alternativo), sem redesenhar milhares de itens — destravado. Tela de entrada cinematográfica com partículas se formando e anel de carregamento. Janela sempre cabe na tela. Configurações desenhadas no mesmo nível (Cérebro · Temas · Vozes · Segurança · Atualizar). Ícone de verdade no menu e na janela. Fica acordado em segundo plano (inicia com o PC, atalho Ctrl+Alt+N, fechar a janela não mata). Voz trocável com 4 amostras locais grátis (Faber, Cadu, Faber Leve, Cadu Calmo). Atualização pelo próprio app, preservando dados/voz/tema.
+
+- 2026-12-26: comandos locais novos sem internet — "raiz quadrada de 144", "2 elevado a 10", "9 ao quadrado", "5 ao cubo" e conversão de tempo ("converte 2 horas para minutos").
+- 2026-12-27: calendário falado sem internet — "que dia da semana é 31/12/2026?", "daqui a 5 dias", "há 2 semanas atrás" e "quantos dias tem fevereiro de 2028?".
+- 2026-12-28: matemática da escola sem internet — "MMC de 4 e 6", "MDC de 12 e 18" e até três ou mais números de uma vez.
+
 ## 1.0.8 — 2026-12-24
 
 - Correção da tela morta feia ("Nexus aberto — clique para configurações"): a interface aprovada agora é desenhada nativa, sem depender de imagem/Pillow, e abre bonita direto na primeira vez — bolinha roxa de partículas como tema principal, painéis 01-06, botão ⚙ CONFIGURAÇÕES visível e rosto dourado afastado em Configurações → Temas. Sem cérebro configurado, abre mesmo assim com aviso dentro da própria tela.

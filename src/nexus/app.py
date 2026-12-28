@@ -1,329 +1,555 @@
-"""Nexus — interface nativa (Tk Canvas), sem depender de Pillow/ImageTk.
+"""Nexus 1.0.9 — igual à foto aprovada, sem travar.
 
-Bug 1.0.5-1.0.7 no Linux do Theo: a cena era uma imagem Pillow; quando
-qualquer passo dela falhava no PC dele, o app caía numa tela morta feia
-("Nexus aberto — clique para configurações") e ficava preso nela.
-Agora a interface aprovada (bolinha roxa principal, painéis 01-06,
-log inferior) é desenhada direto no Canvas: abre bonita na primeira
-vez, sem config prévia, sem cérebro/chave, em qualquer Linux/Windows/Mac.
-Configurações ficam num botão visível; o rosto dourado afastado é o
-tema alternativo em Configurações → Temas.
+Correções do julgamento do Theo na 1.0.8 ("tá horrível, tudo travado,
+sem tela de entrada, interface feia e cortada, config feia, bolinha
+feia, rosto feio, sem ícone, não responde fechado, não troca a voz"):
+
+- Cada tela é UMA imagem pré-renderizada (render.py) em cache. Nada de
+  redesenhar 1.400 itens do Canvas a cada pulso (era isso que travava).
+  A animação mexe só num anel e num ponto: custo quase zero.
+- Tela de entrada cinematográfica: partículas se formando, anel de
+  carregamento, NEXUS surgindo, e entra na interface.
+- Janela sempre cabe na tela (limitada à resolução, centrada, margem).
+- Bolinha roxa densa e rosto afastado nos estilos aprovados; padrão é
+  a bolinha, rosto só se ele escolher em Configurações → Temas.
+- Configurações desenhadas no mesmo nível (Cérebro · Temas · Vozes ·
+  Segurança · Atualizar), sem formulário feio do sistema.
+- Ícone de verdade: janela/taskbar + menu de aplicativos (instalador).
+- Fica acordado em segundo plano (autostart + atalho Ctrl+Alt+N +
+  instância única): fechar a janela não mata o Nexus. Wake word por
+  voz só com motor de reconhecimento local — sem ele, não finge ouvir.
+- Voz trocável com amostras locais grátis; atualização pelo próprio app.
 """
-import math, random, threading, time, datetime, traceback
+import datetime, os, queue, socket, subprocess, sys, threading, time, traceback, webbrowser
 import tkinter as tk
 from pathlib import Path
-from tkinter import ttk, messagebox
-from .config import Config
+
+from PIL import Image, ImageTk
+
+from . import render, updater, voice
 from .brain import PROVEDORES, testar
+from .config import Config, data_dir
 from .pilot import Pilot
-from .updater import VERSAO, verificar
-from .render import data_extenso, proximo_pico, proxima_data_especial, progresso_pico, saudacao
 
-W, H = 1920, 1200
-BG = "#0a0b0d"; PANEL = "#111318"; LINE = "#2a2d36"
-INK = "#e8eaef"; MUT = "#9ea3af"; FAINT = "#707581"
-ACC = "#c4a46e"; SLATE = "#969eb6"
-ROXO = ["#7c3aed", "#8b5cf6", "#a78bfa", "#c4b5fd", "#ede9fe", "#6d28d9"]
-OURO = ["#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fde68a", "#92400e"]
+PORTA = 47821
+BG = "#07060d"
+PROVEDOR_INFO = [("gemini", "Gemini", "grátis"), ("openai", "OpenAI", "pago"),
+                 ("groq", "Groq", "grátis"), ("openrouter", "OpenRouter", "grátis/pago"),
+                 ("ollama", "Ollama local", "offline · opcional"),
+                 ("compativel", "Outro compatível", "API")]
 
-def _particulas(n, seed):
-    rng = random.Random(seed); pts = []
-    for _ in range(n):
-        # pontos numa esfera, projetados: densos no centro, borda suave
-        u, v = rng.uniform(-1, 1), rng.uniform(0, 2 * math.pi)
-        r = math.sqrt(max(0.0, 1 - u * u))
-        pts.append((r * math.cos(v), u, r * math.sin(v), rng.random()))
-    return pts
 
-ORBE = _particulas(1400, 7)
-ROSTO = _particulas(650, 11)
+def enviar_acordar():
+    """Se já há um Nexus acordado, manda ele abrir a janela."""
+    try:
+        with socket.create_connection(("127.0.0.1", PORTA), timeout=1.5) as s:
+            s.sendall(b"acordar")
+        return True
+    except Exception:
+        return False
+
+
+def aplicar_autostart(ligado):
+    """Iniciar com o PC (serviço leve em segundo plano)."""
+    exe = sys.executable
+    args = "--servico" if getattr(sys, "frozen", False) else "-m nexus --servico"
+    try:
+        if sys.platform.startswith("linux"):
+            destino = Path.home() / ".config/autostart/nexus.desktop"
+            if ligado:
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                icone = Path.home() / ".local/share/icons/nexus.png"
+                destino.write_text(
+                    "[Desktop Entry]\nType=Application\nName=Nexus\n"
+                    "Comment=Presença que escuta, só responde a você\n"
+                    f"Exec={exe} {args}\nIcon={icone}\nTerminal=false\n"
+                    "X-GNOME-Autostart-enabled=true\n", encoding="utf-8")
+            elif destino.exists():
+                destino.unlink()
+        elif sys.platform == "darwin":
+            destino = Path.home() / "Library/LaunchAgents/com.nexus.app.plist"
+            if ligado:
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                destino.write_text(
+                    '<?xml version="1.0" encoding="UTF-8"?>\n'
+                    '<plist version="1.0"><dict><key>Label</key><string>com.nexus.app</string>'
+                    f"<key>ProgramArguments</key><array><string>{exe}</string>"
+                    "<string>--servico</string></array><key>RunAtLoad</key><true/>"
+                    "</dict></plist>", encoding="utf-8")
+            elif destino.exists():
+                destino.unlink()
+        elif os.name == "nt":
+            pasta = Path(os.environ.get("APPDATA", Path.home())) / \
+                "Microsoft/Windows/Start Menu/Programs/Startup"
+            destino = pasta / "Nexus.bat"
+            if ligado:
+                pasta.mkdir(parents=True, exist_ok=True)
+                destino.write_text(f'@start "" "{exe}" {args}\n', encoding="utf-8")
+            elif destino.exists():
+                destino.unlink()
+        return True
+    except Exception:
+        return False
+
+
+def aplicar_atalho():
+    """Ctrl+Alt+N acorda o Nexus (GNOME; outros ambientes usam o ícone)."""
+    if not sys.platform.startswith("linux"):
+        return
+    try:
+        base = "org.gnome.settings-daemon.plugins.media-keys"
+        caminho = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/nexus/"
+        exe = sys.executable
+        comando = f"{exe} --acordar" if getattr(sys, "frozen", False) else f"{exe} -m nexus --acordar"
+        for args in (["gsettings", "set", base, "custom-keybindings", f"['{caminho}']"],
+                     ["gsettings", "set", f"{base}.custom-keybinding:{caminho}", "name", "Acordar o Nexus"],
+                     ["gsettings", "set", f"{base}.custom-keybinding:{caminho}", "command", comando],
+                     ["gsettings", "set", f"{base}.custom-keybinding:{caminho}", "binding", "<Control><Alt>n"]):
+            subprocess.run(args, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
 
 class Nexus(tk.Tk):
-    def __init__(self):
+    def __init__(self, servico=False, sem_entrada=False):
         super().__init__()
-        self.title("Nexus"); self.configure(bg=BG)
-        self.geometry("1440x900"); self.minsize(960, 600)
-        self.cfg = Config(); self.pilot = Pilot(); self.estado = "OUVINDO"
+        self._t0 = time.perf_counter()
+        self.title("Nexus")
+        self.configure(bg=BG)
+        self.cfg = Config()
+        self.pilot = Pilot()
+        self.estado = "OUVINDO"
+        self.tela = "entrada"
+        self.aba = "Cérebro"
+        self.status_config = ""
+        self.update_info = {}
+        self.update_progresso = None
+        self.fila = queue.Queue()
+        self._cache = {}
+        self._config_cache = {}
+        self._regioes = {}
+        self._entries = {}
+        self._foto = None
+        self._escala = 1.0
+        self._ox = self._oy = 0
+        self._resize_job = None
+        self._pulso = 0
+        self.tempos_entrada = []
+        self.tempo_abertura = None
+
+        # janela sempre cabendo na tela, centrada, com margem
+        sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+        w, h = min(1440, sw - 24), min(900, sh - 72)
+        w, h = max(w, 860), max(h, 540)
+        self.geometry(f"{w}x{h}+{max(0, (sw - w) // 2)}+{max(0, (sh - h) // 2)}")
+        self.minsize(860, 540)
+        try:
+            self._icone = ImageTk.PhotoImage(render.icone(128))
+            self.iconphoto(True, self._icone)
+        except Exception:
+            pass
+
         self.canvas = tk.Canvas(self, highlightthickness=0, bg=BG)
         self.canvas.pack(fill="both", expand=True)
-        self._job = None; self._ox = self._oy = 0; self._s = 1.0; self._pulso = 0
-        self.canvas.bind("<Configure>", lambda e: self.agendar())
-        self.canvas.bind("<Button-1>", self.clique)
-        self.bind("<Escape>", lambda e: self.pilot.parar() or self.estado_set("PARADO"))
-        self.after(60, self.desenhar)
-        self.after(10000, self.relogio)
-        self.after(700, self.pulsar)
+        self._img_item = self.canvas.create_image(0, 0, anchor="nw")
+        self._anel = self.canvas.create_oval(0, 0, 0, 0, outline="", width=1)
+        self._ponto = self.canvas.create_oval(0, 0, 0, 0, fill="", outline="")
+        self.canvas.bind("<Configure>", self._ao_redimensionar)
+        self.canvas.bind("<Button-1>", self._clique)
+        self.bind("<Escape>", self._esc)
+        self.protocol("WM_DELETE_WINDOW", self._fechar_janela)
 
-    # ---------- coordenadas do mockup (1920x1200) -> janela ----------
-    def X(self, x): return self._ox + x * self._s
-    def Y(self, y): return self._oy + y * self._s
-    def F(self, sz, bold=False, mono=False):
-        fam = "DejaVu Sans Mono" if mono else "DejaVu Sans"
-        return (fam, max(7, int(sz * self._s)), "bold") if bold else (fam, max(7, int(sz * self._s)))
+        self._servidor()
+        if self.cfg.get("autostart"):
+            aplicar_autostart(True)
+            aplicar_atalho()
+        self.after(90, self._poll)
+        self.after(120, self._pulsar)
+        self.after(5000, self._relogio)
+        self._preaquecido = False
+        if servico:
+            self.withdraw()
+            self.tela = "principal"
+        elif sem_entrada:
+            self.after(30, self.mostrar_principal)
+        else:
+            self.after(30, self._entrada_inicio)
 
-    def estado_set(self, e):
-        self.estado = e; self.desenhar()
-
-    def relogio(self):
-        self.desenhar(); self.after(10000, self.relogio)
-
-    def agendar(self):
-        if self._job: self.after_cancel(self._job)
-        self._job = self.after(120, self.desenhar)
-
-    def pulsar(self):
-        self._pulso += 1; self.desenhar(); self.after(700, self.pulsar)
-
-    # ---------- peças ----------
-    def _panel(self, x, y, w, h):
-        c = self.canvas; r = 10 * self._s
-        c.create_rectangle(self.X(x), self.Y(y), self.X(x + w), self.Y(y + h),
-                           fill=PANEL, outline=LINE, width=1)
-        for cx, sx in [(x, 1), (x + w, -1)]:  # cantos em L dourados
-            c.create_line(self.X(cx), self.Y(y + 16), self.X(cx), self.Y(y), fill=ACC, width=2)
-            c.create_line(self.X(cx), self.Y(y), self.X(cx + sx * 16), self.Y(y), fill=ACC, width=2)
-
-    def _head(self, x, y, num, title):
-        c = self.canvas
-        c.create_text(self.X(x), self.Y(y), text=num, font=self.F(13, mono=True), fill=ACC, anchor="nw")
-        c.create_text(self.X(x + 38), self.Y(y), text=title, font=self.F(13, bold=True), fill=INK, anchor="nw")
-
-    def _texto(self, x, y, t, sz=15, cor=INK, bold=False, mono=False, anchor="nw"):
-        self.canvas.create_text(self.X(x), self.Y(y), text=t, font=self.F(sz, bold, mono),
-                                fill=cor, anchor=anchor)
-
-    def _bar(self, x, y, w, frac):
-        c = self.canvas
-        c.create_rectangle(self.X(x), self.Y(y), self.X(x + w), self.Y(y + 4), fill="#262a33", outline="")
-        c.create_rectangle(self.X(x), self.Y(y), self.X(x + w * frac), self.Y(y + 4), fill="#aab0c4", outline="")
-
-    def _check(self, x, y, t):
-        c = self.canvas
-        c.create_oval(self.X(x), self.Y(y), self.X(x + 20), self.Y(y + 20), outline=SLATE, width=2)
-        c.create_line(self.X(x + 5), self.Y(y + 10), self.X(x + 9), self.Y(y + 14), fill=ACC, width=2)
-        c.create_line(self.X(x + 9), self.Y(y + 14), self.X(x + 16), self.Y(y + 6), fill=ACC, width=2)
-        self._texto(x + 32, y - 1, t, 15)
-
-    def _presenca(self):
-        c = self.canvas
-        tema = self.cfg.get("tema") or "orbe"
-        cx, cy = 815, 500
-        pulso = 1 + 0.012 * math.sin(self._pulso * 0.9)
-        if tema == "rosto":
-            cores, rx, ry = OURO, 235, 315
-            for gr, cor in [(1.25, "#1a1408"), (1.12, "#241a0a")]:
-                c.create_oval(self.X(cx - rx * gr), self.Y(cy - ry * gr),
-                              self.X(cx + rx * gr), self.Y(cy + ry * gr), fill=cor, outline="")
-            for px, py, pz, rnd in ROSTO:
-                x = cx + px * rx * pulso; y = cy + py * ry * pulso
-                r = (1.2 + 2.6 * rnd) * (0.55 + 0.45 * (pz + 1) / 2)
-                c.create_oval(self.X(x - r), self.Y(y - r), self.X(x + r), self.Y(y + r),
-                              fill=cores[int(rnd * len(cores)) % len(cores)], outline="")
-            for ex in (cx - 88, cx + 88):  # olhos dourados contidos
-                c.create_oval(self.X(ex - 26), self.Y(cy - 62), self.X(ex + 26), self.Y(cy - 46),
-                              fill="#fbbf24", outline="")
-        else:  # bolinha roxa — tema principal aprovado
-            cores, r0 = ROXO, 300
-            for gr, cor in [(1.28, "#241245"), (1.14, "#2e1a5e"), (1.02, "#3b2380")]:
-                c.create_oval(self.X(cx - r0 * gr), self.Y(cy - r0 * gr),
-                              self.X(cx + r0 * gr), self.Y(cy + r0 * gr), outline=cor, width=2)
-            for px, py, pz, rnd in ORBE:
-                x = cx + px * r0 * pulso; y = cy + py * r0 * pulso
-                r = (1.4 + 3.4 * rnd) * (0.5 + 0.5 * (pz + 1) / 2)
-                c.create_oval(self.X(x - r), self.Y(y - r), self.X(x + r), self.Y(y + r),
-                              fill=cores[int(rnd * len(cores)) % len(cores)], outline="")
-
-    # ---------- desenho principal ----------
-    def desenhar(self):
-        self._job = None
-        c = self.canvas
-        w, h = max(c.winfo_width(), 320), max(c.winfo_height(), 200)
-        self._s = min(w / W, h / H)
-        self._ox, self._oy = (w - W * self._s) / 2, (h - H * self._s) / 2
+    def _preaquecer(self):
         try:
-            self._cena()
+            self._cena_principal()
+            for aba in render.ABAS:
+                chave = self._config_chave(aba)
+                if chave not in self._config_cache:
+                    self._config_cache[chave] = render.config_scene(
+                        aba, self.cfg.d, "", updater.VERSAO,
+                        PROVEDOR_INFO, voice.VOZES, None)
         except Exception:
-            # nunca tela morta: registra o erro e mostra o essencial bonito
+            pass
+
+    # ---------------------------------------------------------- servidor
+    def _servidor(self):
+        def ouvir():
             try:
-                Path.home().joinpath("nexus-erro.txt").write_text(traceback.format_exc(), encoding="utf-8")
+                srv = socket.socket()
+                srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                srv.bind(("127.0.0.1", PORTA)); srv.listen(4)
             except Exception:
-                pass
-            c.delete("all"); c.configure(bg=BG)
-            self._presenca()
-            self._texto(960, 900, "N E X U S", 40, INK, bold=True, anchor="n")
-            self._texto(960, 960, "Clique em Configurações no topo para ajustar.", 18, MUT, anchor="n")
-            self._botao_config()
-        self.update_idletasks()
+                return
+            while True:
+                try:
+                    conn, _ = srv.accept()
+                    dados = conn.recv(64); conn.close()
+                    if b"acordar" in dados:
+                        self.fila.put(("acordar", None))
+                except Exception:
+                    break
+        threading.Thread(target=ouvir, daemon=True).start()
 
-    def _botao_config(self):
-        self._panel(1610, 82, 258, 42)
-        self.canvas.create_oval(self.X(1632), self.Y(97), self.X(1644), self.Y(109), fill=ACC, outline="")
-        self._texto(1656, 93, "⚙ CONFIGURAÇÕES", 13, INK, bold=True)
+    def acordar(self):
+        self.deiconify(); self.lift(); self.focus_force()
+        if self.tela in ("entrada",):
+            return
+        self.mostrar_principal()
+        ok, _ = voice.falar("Estou aqui.", self.cfg.get("voz") or "faber")
 
-    def _cena(self):
-        c = self.canvas
-        c.delete("all"); c.configure(bg=BG)
-        hora = time.strftime("%H:%M"); hoje = datetime.date.today()
+    # ---------------------------------------------------------- imagem
+    def _mostrar(self, img, base=(1920, 1200)):
+        cw = max(self.canvas.winfo_width(), 320)
+        ch = max(self.canvas.winfo_height(), 200)
+        escala = min(cw / base[0], ch / base[1])
+        nw, nh = max(1, int(base[0] * escala)), max(1, int(base[1] * escala))
+        if img.size != (nw, nh):
+            img = img.resize((nw, nh), Image.BILINEAR)
+        self._foto = ImageTk.PhotoImage(img)
+        self._escala = escala
+        self._ox, self._oy = (cw - nw) // 2, (ch - nh) // 2
+        self.canvas.itemconfigure(self._img_item, image=self._foto)
+        self.canvas.coords(self._img_item, self._ox, self._oy)
+        self._posicionar_entries()
+
+    def _ao_redimensionar(self, _e=None):
+        if self._resize_job:
+            self.after_cancel(self._resize_job)
+        self._resize_job = self.after(160, self._redesenhar)
+
+    def _redesenhar(self):
+        self._resize_job = None
+        if self.tela == "principal":
+            self.mostrar_principal(forcar=True)
+        elif self.tela == "config":
+            self.mostrar_config()
+        elif self.tela == "pilot":
+            self.mostrar_pilot()
+
+    # ---------------------------------------------------------- entrada
+    def _entrada_inicio(self):
+        self.tela = "entrada"
+        self._entrada_t0 = time.perf_counter()
+        self._entrada_frame()
+
+    def _entrada_frame(self):
+        if self.tela != "entrada":
+            return
+        t = (time.perf_counter() - self._entrada_t0) / 2.4
+        inicio = time.perf_counter()
+        cw = max(self.canvas.winfo_width(), 860)
+        ch = max(self.canvas.winfo_height(), 540)
+        escala = min(1.0, cw / 1920, ch / 1200)
+        img = render.entrada(min(t, 1.0), self.cfg.get("tema") or "orbe", escala)
+        if t > 0.88:  # dissolve pra interface, sem corte seco
+            principal = self._cena_principal()
+            alvo = principal.resize(img.size, Image.BILINEAR)
+            img = Image.blend(img, alvo, min(1.0, (t - 0.88) / 0.12))
+        self._mostrar(img)
+        self.tempos_entrada.append((time.perf_counter() - inicio) * 1000)
+        if t >= 1.0:
+            self.tempo_abertura = time.perf_counter() - self._t0
+            self.mostrar_principal()
+            return
+        self.after(33, self._entrada_frame)
+
+    # ---------------------------------------------------------- principal
+    def _cena_principal(self):
+        hora = time.strftime("%H:%M")
         cerebro_ok = bool(self.cfg.get("chave")) or self.cfg.get("provedor") == "ollama"
-        cerebro = "conectado" if cerebro_ok else "configure ⚙"
+        chave = (self.cfg.get("tema"), self.estado, hora, cerebro_ok)
+        if chave not in self._cache:
+            self._cache = {chave: render.scene(
+                self.cfg.get("tema") or "orbe", self.estado, hora,
+                "conectado" if cerebro_ok else "configure",
+                render.data_extenso(datetime.date.today()), datetime.date.today())}
+        return self._cache[chave]
 
-        self._presenca()
+    def mostrar_principal(self, forcar=False):
+        if not self._preaquecido:
+            self._preaquecido = True
+            threading.Thread(target=self._preaquecer, daemon=True).start()
+        self.tela = "principal"
+        self._regioes = render.REGIOES_PRINCIPAL
+        self._limpar_entries()
+        self._mostrar(self._cena_principal())
 
-        # topo
-        self._texto(52, 42, "N E X U S", 30, INK, bold=True)
-        self._texto(54, 88, "PRESENÇA QUE ESCUTA · SÓ RESPONDE A VOCÊ", 11, FAINT)
-        self._texto(1868, 40, hora, 30, INK, anchor="ne")
-        self._botao_config()
+    def estado_set(self, estado):
+        self.estado = estado
+        if self.tela == "principal":
+            self.mostrar_principal()
 
-        # esquerda 01-04
-        self._panel(52, 168, 348, 178); self._head(76, 190, "01", "NÚCLEO")
-        for i, (a, b, f) in enumerate([("Cérebro", cerebro, .92), ("Memória", "local", .84),
-                                       ("Formas", "24 prontas", .72)]):
-            y = 232 + i * 38
-            self._texto(76, y, a, 16, MUT)
-            self._texto(376, y, b, 15, INK if cerebro_ok or i else ACC, anchor="ne")
-            self._bar(76, y + 24, 300, f)
-        self._panel(52, 362, 348, 164); self._head(76, 384, "02", "DIAGNÓSTICO")
-        for i, t in enumerate(["Identidade: é você", "Voz pronta, só a sua", "Pilot confirma com “sim”"]):
-            self._check(76, 426 + i * 34, t)
-        self._panel(52, 542, 348, 176); self._head(76, 564, "03", "REGISTRO DE VOZ")
-        self._texto(76, 604, "“Nexus, abre a loja", 19)
-        self._texto(76, 632, "e confere os vídeos”", 19)
-        rng = random.Random(8)
-        for i in range(42):
-            hh = 4 + 16 * abs(math.sin(i * .55)) * rng.uniform(.45, 1)
-            x = 76 + i * 7
-            c.create_line(self.X(x), self.Y(692 - hh / 2), self.X(x), self.Y(692 + hh / 2),
-                          fill=ACC if i % 9 == 0 else SLATE, width=2)
-        self._panel(52, 734, 348, 132); self._head(76, 756, "04", "CONTROLE")
-        self._texto(76, 798, "Esc  Esc", 16, ACC, mono=True)
-        self._texto(376, 798, "para tudo", 15, MUT, anchor="ne")
-        self._texto(76, 830, "Senha / cartão", 15, MUT)
-        self._texto(376, 830, "nunca digita", 15, INK, anchor="ne")
+    def _pulsar(self):
+        # só anel + ponto: custo quase zero, nada de redesenhar a tela
+        self._pulso += 1
+        if self.tela == "principal":
+            e, ox, oy = self._escala, self._ox, self._oy
+            fase = (self._pulso % 24) / 24
+            r = (368 + 10 * fase) * e
+            cor = "#3b2a6e" if (self.cfg.get("tema") or "orbe") == "orbe" else "#4a3a20"
+            self.canvas.coords(self._anel, ox + 815 * e - r, oy + 500 * e - r,
+                               ox + 815 * e + r, oy + 500 * e + r)
+            self.canvas.itemconfigure(self._anel, outline=cor)
+            pr = (4 + (2 if self._pulso % 8 < 4 else 0)) * e
+            acento = "#a78bfa" if (self.cfg.get("tema") or "orbe") == "orbe" else "#c4a46e"
+            self.canvas.coords(self._ponto, ox + 748 * e - pr, oy + 928 * e - pr,
+                               ox + 748 * e + pr, oy + 928 * e + pr)
+            self.canvas.itemconfigure(self._ponto, fill=acento)
+        else:
+            self.canvas.itemconfigure(self._anel, outline="")
+            self.canvas.itemconfigure(self._ponto, fill="")
+        self.after(120, self._pulsar)
 
-        # direita 05
-        self._panel(1248, 168, 620, 392); self._head(1280, 192, "05", "AÇÃO NA TELA")
-        steps = [("Conferindo a tela", "FEITO", True), ("Abrindo a loja", "FEITO", True),
-                 ("Lendo os vídeos", "AGORA", False), ("Esperando seu “sim”", "SEGURO", False)]
-        for i, (t, st, done) in enumerate(steps):
-            y = 244 + i * 72
-            if i < 3:
-                c.create_line(self.X(1302), self.Y(y + 44), self.X(1302), self.Y(y + 72), fill=LINE, width=2)
-            c.create_oval(self.X(1280), self.Y(y), self.X(1324), self.Y(y + 44),
-                          outline=SLATE if done else ACC, width=2)
-            if done:
-                c.create_line(self.X(1292), self.Y(y + 22), self.X(1300), self.Y(y + 30), fill=ACC, width=3)
-                c.create_line(self.X(1300), self.Y(y + 30), self.X(1314), self.Y(y + 14), fill=ACC, width=3)
-            else:
-                self._texto(1302, y + 8, str(i + 1), 20, ACC, bold=True, anchor="n")
-            self._texto(1352, y + 7, t, 21, INK, bold=i >= 2)
-            self._texto(1836, y + 12, st, 12, ACC if i >= 2 else SLATE, mono=True, anchor="ne")
-        c.create_rectangle(self.X(1280), self.Y(512), self.X(1836), self.Y(542),
-                           fill="#342b1d", outline="#6b5836")
-        self._texto(1558, 519, "NADA É ENVIADO SEM VOCÊ CONFIRMAR", 12, ACC, mono=True, anchor="n")
+    def _relogio(self):
+        if self.tela == "principal":
+            self.mostrar_principal()
+        self.after(5000, self._relogio)
 
-        # 06 seu dia + botões
-        self._panel(1248, 576, 620, 176); self._head(1280, 598, "06", "SEU DIA")
-        self._texto(1280, 638, saudacao(hora) + ". Tudo pronto.", 26)
-        self._texto(1836, 600, data_extenso(hoje), 13, FAINT, anchor="ne")
-        pico, pico_d = proximo_pico(hora)
-        esp, esp_d = proxima_data_especial(hoje)
-        for x, a, b in [(1280, pico, pico_d), (1470, hora, "agora, ao vivo"), (1660, esp, esp_d)]:
-            self._texto(x, 686, a, 24, ACC, bold=True)
-            self._texto(x, 716, b, 14, FAINT)
-        self._bar(1280, 742, 556, progresso_pico(hora))
-        for i, (a, b) in enumerate([("Pilot", "clique por mim"), ("Formas", "bolinha ou rosto"),
-                                    ("Segurança", "só a sua voz")]):
-            x = 1248 + i * 212
-            self._panel(x, 768, 196, 82)
-            self._texto(x + 98, 786, a, 20, INK, bold=True, anchor="n")
-            self._texto(x + 98, 816, b, 13, FAINT, anchor="n")
+    # ---------------------------------------------------------- config
+    def _config_chave(self, aba):
+        c = self.cfg.d
+        return (aba, c.get("tema"), c.get("provedor"), c.get("voz"),
+                c.get("autostart"), c.get("segundo_plano"), c.get("voice_id"),
+                self.status_config, self.update_progresso)
 
-        # estado sob a presença
-        r = 5 + (2 if self._pulso % 2 else 0)
-        c.create_oval(self.X(748 - r), self.Y(928 - r), self.X(748 + r), self.Y(928 + r),
-                      fill=ACC, outline="")
-        self._texto(823, 918, self.estado, 14, INK, bold=True, anchor="n")
-        self._texto(470, 982, "FALE NATURALMENTE · SEM CAIXA DE ESCREVER · SEM PERGUNTAS PRONTAS",
-                    11, FAINT)
+    def mostrar_config(self, aba=None):
+        if aba:
+            self.aba = aba
+        self.tela = "config"
+        chave = self._config_chave(self.aba)
+        if chave not in self._config_cache:
+            self._config_cache[chave] = render.config_scene(
+                self.aba, self.cfg.d, self.status_config, updater.VERSAO,
+                PROVEDOR_INFO, voice.VOZES, self.update_progresso)
+        img, regioes = self._config_cache[chave]
+        self._regioes = regioes
+        self._mostrar(img)
+        self._montar_entries()
 
-        # log
-        self._panel(452, 1012, 1416, 140)
-        self._texto(484, 1032, "LOG", 12, ACC, mono=True)
-        linhas = [f"[{hora}:02] voz reconhecida — dono confirmado",
-                  f"[{hora}:04] tela lida localmente · nenhum print saiu do PC",
-                  f"[{hora}:06] " + ("aguardando confirmação para continuar" if cerebro_ok
-                                      else "cérebro ainda não configurado — toque em ⚙ CONFIGURAÇÕES")]
-        for i, t in enumerate(linhas):
-            self._texto(484, 1062 + i * 28, t, 14, MUT, mono=True)
+    def _limpar_entries(self):
+        for entry in self._entries.values():
+            entry.destroy()
+        self._entries = {}
 
-    # ---------- cliques ----------
-    def clique(self, e):
-        x = (e.x - self._ox) / self._s; y = (e.y - self._oy) / self._s
-        if 1248 < x < 1444 and 768 < y < 850: self.pilot_demo()
-        elif 1460 < x < 1656 and 768 < y < 850: self.configuracoes("Temas")
-        elif 1672 < x < 1868 and 768 < y < 850: self.configuracoes("Segurança")
-        elif 1610 < x < 1868 and 82 < y < 124: self.configuracoes()
+    def _montar_entries(self):
+        self._limpar_entries()
+        if self.tela != "config" or self.aba != "Cérebro":
+            return
+        for nome, mostrar in (("chave", "•"), ("modelo", "")):
+            var = tk.StringVar(value=self.cfg.get(nome) or "")
+            entry = tk.Entry(self.canvas, textvariable=var, show=mostrar,
+                             bg="#0a0b11", fg="#e8eaef", insertbackground="#a78bfa",
+                             relief="flat", font=("DejaVu Sans", 13),
+                             highlightthickness=0, bd=0)
+            entry._var = var
+            self._entries[nome] = entry
+        self._posicionar_entries()
+
+    def _posicionar_entries(self):
+        for nome, entry in self._entries.items():
+            regiao = self._regioes.get(f"campo:{nome}")
+            if not regiao:
+                continue
+            x0, y0, x1, y1 = regiao
+            entry.place(x=self._ox + x0 * self._escala, y=self._oy + y0 * self._escala,
+                        width=(x1 - x0) * self._escala, height=(y1 - y0) * self._escala)
+
+    def _salvar_cerebro(self):
+        for nome, entry in self._entries.items():
+            self.cfg.d[nome] = entry._var.get()
+        self.cfg.save()
+        self._cache = {}
+        self._config_cache = {}
+        self.status_config = "Salvo neste PC."
+        self.mostrar_config()
+
+    # ---------------------------------------------------------- pilot
+    def mostrar_pilot(self):
+        self.tela = "pilot"
+        img, regioes = render.modal_pilot("abrir a loja e conferir os vídeos",
+                                          self.cfg.get("tema") or "orbe")
+        self._regioes = regioes
+        self._limpar_entries()
+        self._mostrar(img)
 
     def pilot_demo(self):
         if self.pilot.propor("abrir a loja e conferir os vídeos"):
-            self.estado_set("ESPERANDO SEU SIM")
-            if messagebox.askyesno("Pilot seguro", "Posso abrir a loja e conferir os vídeos?\nNada é enviado sem você confirmar."):
-                self.pilot.confirmar("sim"); self.estado_set("FAZENDO")
-                import webbrowser; webbrowser.open("https://loja-do-theo.pages.dev")
+            self.estado = "ESPERANDO SEU SIM"
+            self.mostrar_pilot()
+
+    # ---------------------------------------------------------- cliques
+    def _clique(self, e):
+        if self.tela == "entrada":
+            self.tela = "principal"
+            self.mostrar_principal()
+            return
+        x = (e.x - self._ox) / max(self._escala, 0.01)
+        y = (e.y - self._oy) / max(self._escala, 0.01)
+        for nome, (x0, y0, x1, y1) in self._regioes.items():
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                self._acao(nome)
+                return
+
+    def _acao(self, nome):
+        if self.tela == "principal":
+            if nome == "config":
+                self.status_config = ""; self.mostrar_config("Cérebro")
+            elif nome == "pilot":
+                self.pilot_demo()
+            elif nome == "formas":
+                self.status_config = ""; self.mostrar_config("Temas")
+            elif nome == "seguranca":
+                self.status_config = ""; self.mostrar_config("Segurança")
+            return
+        if self.tela == "pilot":
+            if nome == "sim":
+                self.pilot.confirmar("sim")
+                self.estado = "FAZENDO"
+                webbrowser.open("https://loja-do-theo.pages.dev")
             else:
-                self.pilot.parar(); self.estado_set("OUVINDO")
+                self.pilot.parar()
+                self.estado = "OUVINDO"
+            self.mostrar_principal()
+            return
+        # config
+        if nome == "voltar":
+            self.status_config = ""
+            self.mostrar_principal()
+        elif nome.startswith("aba:"):
+            self.status_config = ""
+            self.mostrar_config(nome[4:])
+        elif nome.startswith("provedor:"):
+            self.cfg.d["provedor"] = nome[9:]
+            self._salvar_cerebro()
+        elif nome == "salvar":
+            self._salvar_cerebro()
+        elif nome == "testar":
+            self._salvar_cerebro()
+            self.status_config = "Testando…"
+            self.mostrar_config()
+            prov, chave, modelo = (self.cfg.get("provedor"), self.cfg.get("chave"),
+                                   self.cfg.get("modelo"))
+            def _testar():
+                ok, msg = testar(prov, chave, modelo)
+                self.fila.put(("status", ("✓ " if ok else "✗ ") + msg))
+            threading.Thread(target=_testar, daemon=True).start()
+        elif nome.startswith("tema:"):
+            self.cfg.set("tema", nome[5:])
+            self._cache = {}
+            self._config_cache = {}
+            self.status_config = "Tema trocado e salvo."
+            self.mostrar_config()
+        elif nome.startswith("voz:"):
+            self.cfg.set("voz", nome[4:])
+            self.status_config = "Voz escolhida e salva."
+            self.mostrar_config()
+        elif nome.startswith("ouvir:"):
+            ok, msg = voice.ouvir_amostra(nome[6:])
+            self.status_config = msg
+            self.mostrar_config()
+        elif nome.startswith("toggle:"):
+            chave = nome[7:]
+            novo = not bool(self.cfg.get(chave))
+            self.cfg.set(chave, novo)
+            if chave == "autostart":
+                aplicar_autostart(novo)
+                if novo:
+                    aplicar_atalho()
+            self.mostrar_config()
+        elif nome == "encerrar":
+            self.destroy()
+        elif nome == "verificar":
+            if self.update_info:
+                self._baixar_update()
+            else:
+                self.status_config = "Verificando…"
+                self.mostrar_config()
+                threading.Thread(target=lambda: self.fila.put(
+                    ("update_check", updater.verificar())), daemon=True).start()
 
-    def configuracoes(self, aba=None):
-        win = tk.Toplevel(self); win.title("Nexus — Configurações")
-        win.geometry("640x560"); win.configure(bg="#111318")
-        nb = ttk.Notebook(win); nb.pack(fill="both", expand=True, padx=14, pady=14)
-        f = ttk.Frame(nb); nb.add(f, text="Cérebro")
-        ttk.Label(f, text="Escolha o cérebro. A chave fica só neste PC.").pack(anchor="w", pady=8)
-        prov = tk.StringVar(value=self.cfg.get("provedor"))
-        ttk.Combobox(f, textvariable=prov, values=list(PROVEDORES), state="readonly").pack(fill="x")
-        ttk.Label(f, text="Chave de API (mascarada)").pack(anchor="w", pady=(12, 2))
-        chave = tk.StringVar(value=self.cfg.get("chave")); ttk.Entry(f, textvariable=chave, show="•").pack(fill="x")
-        ttk.Label(f, text="Modelo (vazio = melhor padrão)").pack(anchor="w", pady=(12, 2))
-        modelo = tk.StringVar(value=self.cfg.get("modelo")); ttk.Entry(f, textvariable=modelo).pack(fill="x")
-        status = ttk.Label(f, text=""); status.pack(anchor="w", pady=10)
-        def testar_btn():
-            status.config(text="Testando…")
-            def run():
-                ok, msg = testar(prov.get(), chave.get(), modelo.get())
-                self.after(0, lambda: status.config(text=("✓ " if ok else "✗ ") + msg))
-            threading.Thread(target=run, daemon=True).start()
-        ttk.Button(f, text="Testar chave", command=testar_btn).pack(side="left", pady=6)
-        def salvar():
-            self.cfg.d.update(provedor=prov.get(), chave=chave.get(), modelo=modelo.get())
-            self.cfg.save(); status.config(text="Salvo neste PC."); self.desenhar()
-        ttk.Button(f, text="Salvar", command=salvar).pack(side="left", padx=8, pady=6)
-        f = ttk.Frame(nb); nb.add(f, text="Temas")
-        ttk.Label(f, text="Como o Nexus aparece pra você:").pack(anchor="w", pady=8)
-        tema = tk.StringVar(value=self.cfg.get("tema") or "orbe")
-        for valor, rotulo in [("orbe", "Bolinha roxa de partículas (principal)"),
-                              ("rosto", "Rosto dourado afastado")]:
-            ttk.Radiobutton(f, text=rotulo, value=valor, variable=tema,
-                            command=lambda: (self.cfg.set("tema", tema.get()), self.desenhar())
-                            ).pack(anchor="w", pady=4)
-        f = ttk.Frame(nb); nb.add(f, text="Vozes")
-        ttk.Label(f, text="Wake word “Nexus”, voz e Voice ID são opcionais e ficam neste PC.").pack(anchor="w", pady=8)
-        for rotulo, chave_cfg in [("Ouvir “Nexus” (wake word)", "wake"), ("Só responder à minha voz (Voice ID)", "voice_id")]:
-            var = tk.BooleanVar(value=bool(self.cfg.get(chave_cfg)))
-            ttk.Checkbutton(f, text=rotulo, variable=var,
-                            command=lambda v=var, k=chave_cfg: self.cfg.set(k, v.get())).pack(anchor="w", pady=4)
-        ttk.Label(f, text="Sem microfone/modelo de voz instalado, o Nexus avisa e não finge ouvir.").pack(anchor="w", pady=10)
-        f = ttk.Frame(nb); nb.add(f, text="Segurança")
-        ttk.Label(f, text="Pilot sempre confirma com “sim”. Senha/cartão: nunca digita.\nWhatsApp e e-mail: nunca envia sozinho. Esc Esc para tudo.").pack(anchor="w", pady=8)
-        ttk.Label(f, text=f"Versão {VERSAO}. Atualizar preserva e-mail, memória, chave e temas.").pack(anchor="w", pady=8)
-        upd = ttk.Label(f, text=""); upd.pack(anchor="w")
-        ttk.Button(f, text="Verificar atualização", command=lambda: upd.config(text=verificar()[1])).pack(anchor="w", pady=6)
-        if aba:
-            for i in range(nb.index("end")):
-                if nb.tab(i, "text") == aba: nb.select(i)
+    def _baixar_update(self):
+        info = self.update_info
+        self.update_progresso = 0.0
+        self.status_config = f"Baixando a versão {info['versao']}…"
+        self.mostrar_config()
 
-def main():
-    Nexus().mainloop()
+        def run():
+            try:
+                pacote = updater.baixar(
+                    info, lambda f: self.fila.put(("update_prog", f)))
+                self.fila.put(("update_pronto", pacote))
+            except Exception:
+                self.fila.put(("status", "O download falhou. Confira a internet e tente de novo."))
 
-if __name__ == "__main__":
-    main()
+        threading.Thread(target=run, daemon=True).start()
+
+    # ---------------------------------------------------------- fila/geral
+    def _poll(self):
+        try:
+            while True:
+                tipo, dados = self.fila.get_nowait()
+                if tipo == "acordar":
+                    self.acordar()
+                elif tipo == "status":
+                    self.status_config = dados
+                    self.update_progresso = None
+                    if self.tela == "config":
+                        self.mostrar_config()
+                elif tipo == "update_check":
+                    tem, msg, info = dados
+                    self.status_config = msg
+                    self.update_info = info if tem else {}
+                    if self.tela == "config":
+                        self.mostrar_config()
+                elif tipo == "update_prog":
+                    self.update_progresso = dados
+                    if self.tela == "config" and self.aba == "Atualizar":
+                        self.mostrar_config()
+                elif tipo == "update_pronto":
+                    self.update_progresso = None
+                    ok, msg = updater.instalar_e_reabrir(dados)
+                    self.status_config = msg
+                    if ok:
+                        self.after(600, self.destroy)
+                    elif self.tela == "config":
+                        self.mostrar_config()
+        except queue.Empty:
+            pass
+        self.after(90, self._poll)
+
+    def _esc(self, _e=None):
+        self.pilot.parar()
+        if self.tela in ("config", "pilot"):
+            self.estado = "OUVINDO"
+            self.mostrar_principal()
+        else:
+            self.estado_set("PARADO")
+
+    def _fechar_janela(self):
+        # fechar não mata: fica acordado em segundo plano (atalho/ícone)
+        if self.cfg.get("segundo_plano"):
+            self.withdraw()
+        else:
+            self.destroy()
+
+
+def main(servico=False, sem_entrada=False):
+    if not servico and enviar_acordar():
+        return  # já tinha um Nexus acordado: ele abriu a janela
+    Nexus(servico=servico, sem_entrada=sem_entrada).mainloop()

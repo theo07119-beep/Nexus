@@ -28,7 +28,9 @@ def _fmt(v):
     return str(int(v)) if float(v).is_integer() else f"{v:.4f}".rstrip("0").rstrip(".").replace(".",",")
 CONVERSOES={("km","milhas"):0.621371,("milhas","km"):1.60934,("kg","libras"):2.20462,("libras","kg"):0.453592,
  ("metros","pes"):3.28084,("pes","metros"):0.3048,("litros","galoes"):0.264172,("galoes","litros"):3.78541,
- ("cm","polegadas"):0.393701,("polegadas","cm"):2.54,("gb","mb"):1024,("mb","gb"):1/1024}
+ ("cm","polegadas"):0.393701,("polegadas","cm"):2.54,("gb","mb"):1024,("mb","gb"):1/1024,
+ ("horas","minutos"):60,("hora","minutos"):60,("minutos","horas"):1/60,("minutos","segundos"):60,
+ ("horas","segundos"):3600,("segundos","minutos"):1/60,("dias","horas"):24,("semanas","dias"):7}
 def converter(valor,de,para):
     de,para=de.lower(),para.lower()
     if (de,para) in CONVERSOES: return valor*CONVERSOES[(de,para)]
@@ -83,11 +85,59 @@ def interpretar_extra(t,texto,agora):
         falta=(alvo-agora.date()).days
         rotulo="seu aniversário" if "anivers" in nome else "o "+nome
         return "especial",f"Para {rotulo}: {'é hoje!' if falta==0 else 'é amanhã!' if falta==1 else f'faltam {falta} dias.'}"
+    m=re.search(r"raiz quadrada de ([\d.,]+)",t)
+    if m:
+        v=_num(m.group(1)); return "raiz",f"A raiz quadrada de {_fmt(v)} é {_fmt(math.sqrt(v))}."
+    m=re.search(r"([\d.,]+) (?:elevado a|na pot[êe]ncia) (-?[\d.,]+)",t)
+    if m:
+        base,exp=_num(m.group(1)),_num(m.group(2))
+        if abs(exp)>12: return "potencia","Esse expoente é grande demais pra mim."
+        return "potencia",f"{_fmt(base)} elevado a {_fmt(exp)} é {_fmt(base**exp)}."
+    m=re.search(r"([\d.,]+) ao (quadrado|cubo)",t)
+    if m:
+        v=_num(m.group(1)); exp=2 if m.group(2)=="quadrado" else 3
+        return "potencia",f"{_fmt(v)} ao {m.group(2)} é {_fmt(v**exp)}."
+    # calendário falado (2026-12-27): dia da semana, daqui a/há X dias, dias no mês
+    m=re.search(r"(?:que dia da semana (?:é|cai)|dia da semana de) (\d{1,2})/(\d{1,2})/(\d{4})",t)
+    if m:
+        try:
+            alvo=datetime.date(int(m.group(3)),int(m.group(2)),int(m.group(1)))
+            return "calendario",f"{alvo:%d/%m/%Y} cai numa {data_extenso(alvo).split(',')[0]}." if alvo.weekday()<5 else f"{alvo:%d/%m/%Y} cai num {data_extenso(alvo).split(',')[0]}."
+        except ValueError: return "calendario","Essa data não existe no calendário."
+    m=re.search(r"daqui a (\d+) (dias?|semanas?)",t)
+    if m:
+        n=int(m.group(1))*(7 if m.group(2).startswith("semana") else 1)
+        alvo=agora.date()+datetime.timedelta(days=n)
+        return "calendario",f"Daqui a {m.group(1)} {m.group(2)} vai ser {data_extenso(alvo)} de {alvo.year}."
+    m=re.search(r"h[áa] (\d+) (dias?|semanas?) atr[áa]s",t)
+    if m:
+        n=int(m.group(1))*(7 if m.group(2).startswith("semana") else 1)
+        alvo=agora.date()-datetime.timedelta(days=n)
+        return "calendario",f"Há {m.group(1)} {m.group(2)} atrás foi {data_extenso(alvo)} de {alvo.year}."
+    m=re.search(r"quantos dias tem (?:o m[êe]s de )?(janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?: de (\d{4}))?",t)
+    if m:
+        import calendar as _cal
+        meses={"janeiro":1,"fevereiro":2,"março":3,"marco":3,"abril":4,"maio":5,"junho":6,"julho":7,"agosto":8,"setembro":9,"outubro":10,"novembro":11,"dezembro":12}
+        ano=int(m.group(2) or agora.year)
+        return "calendario",f"{m.group(1).capitalize()} de {ano} tem {_cal.monthrange(ano,meses[m.group(1)])[1]} dias."
+    # matemática da escola (2026-12-28): MMC e MDC de dois ou mais números
+    m=re.search(r"\b(mmc|mdc) (?:de )?([\d\s,e]+)",t)
+    if m:
+        nums=[int(x) for x in re.findall(r"\d+",m.group(2)) if int(x)>0]
+        if len(nums)>=2:
+            if m.group(1)=="mdc":
+                v=nums[0]
+                for n in nums[1:]: v=math.gcd(v,n)
+            else:
+                v=nums[0]
+                for n in nums[1:]: v=v*n//math.gcd(v,n)
+            lista=", ".join(str(n) for n in nums[:-1])+f" e {nums[-1]}"
+            return m.group(1),f"O {m.group(1).upper()} de {lista} é {v}."
     if "pomodoro" in t: return "pomodoro","Pomodoro pronto: 25 minutos de foco, depois 5 de pausa. Eu aviso no fim."
     if re.search(r"\bajuda\b|o que voc[êe] (?:sabe|faz)",t):
         return "ajuda",("Sei fazer sem internet: hora/data, calculadora, porcentagem, desconto, média, "
-          "conversões (km, kg, celsius...), tabuada, primo, fatorial, senha forte, moeda, dado, sorteio, "
-          "dias até uma data e até o Natal/Ano Novo/aniversário, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
+          "conversões (km, kg, celsius, horas...), tabuada, primo, fatorial, raiz quadrada, potência, senha forte, moeda, dado, sorteio, "
+          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
     return None,""
 
 def interpretar(texto, agora=None):
@@ -96,7 +146,7 @@ def interpretar(texto, agora=None):
     t=" ".join(texto.lower().strip().split())
     if re.search(r"\bque horas\b|\bhora(s)? (é|são)\b",t):
         return "hora",f"{saudacao(agora.strftime('%H:%M'))}! Agora são {agora:%H:%M}."
-    if re.search(r"\bque dia\b|\bdata de hoje\b|\bdia de hoje\b",t):
+    if re.search(r"\bque dia (?:é|eh|foi|será)\b|\bdata de hoje\b|\bdia de hoje\b",t):
         return "data",f"Hoje é {data_extenso(agora.date())} de {agora.year}."
     m=re.search(r"lembra(?:r)?(?: me)? de (.+?)(?: às? (\d{1,2})[:h](\d{2})?)?$",t)
     if m:

@@ -57,3 +57,46 @@ def test_data_especial_e_progresso():
     assert progresso_pico('11:00')==0.5 and progresso_pico('10:00')==0.0
     assert 0 < progresso_pico('21:00') < 1
     assert interpretar('quantos dias faltam para o natal', datetime.datetime(2026,12,24,10,0))[1]=='Para o natal: é amanhã!'
+
+from nexus.render import entrada, config_scene, icone
+from nexus import updater, voice
+def test_entrada_e_config():
+    assert entrada(0.5, 'orbe').size == (1920, 1200)
+    assert entrada(0.5, 'rosto', 0.5).size == (960, 600)
+    img, regioes = config_scene('Vozes', {'tema': 'orbe', 'voz': 'faber'},
+                                vozes=voice.VOZES)
+    assert img.size == (1920, 1200) and 'ouvir:faber' in regioes
+    img, regioes = config_scene('Atualizar', {'tema': 'orbe'})
+    assert 'verificar' in regioes
+    assert icone(256).size == (256, 256)
+def test_vozes_locais():
+    assert [v[0] for v in voice.VOZES] == ['faber', 'cadu', 'faber-leve', 'cadu-calmo']
+    assert all(v[0] in voice.AMOSTRAS for v in voice.VOZES)
+def test_updater_versao():
+    assert updater.VERSAO == '1.0.9'
+    assert updater._versao_maior('1.0.10') and not updater._versao_maior('1.0.9')
+    assert not updater._versao_maior('1.0.8')
+
+def test_ferramentas_2026_12_26():
+    assert interpretar('raiz quadrada de 144')[1]=='A raiz quadrada de 144 é 12.'
+    assert interpretar('2 elevado a 10')[1]=='2 elevado a 10 é 1024.'
+    assert interpretar('9 ao quadrado')[1]=='9 ao quadrado é 81.'
+    assert interpretar('5 ao cubo')[1]=='5 ao cubo é 125.'
+    assert '120 minutos' in interpretar('converte 2 horas para minutos')[1]
+    assert 'raiz quadrada' in interpretar('ajuda')[1]
+
+def test_calendario_2026_12_27():
+    agora=datetime.datetime(2026,12,27,10,18)  # domingo
+    assert interpretar('que dia da semana é 31/12/2026',agora)[1]=='31/12/2026 cai numa quinta-feira.'
+    assert interpretar('que dia da semana é 27/12/2026',agora)[1]=='27/12/2026 cai num domingo.'
+    assert interpretar('daqui a 5 dias',agora)[1]=='Daqui a 5 dias vai ser sexta-feira, 1 de janeiro de 2027.'
+    assert interpretar('há 2 semanas atrás',agora)[1]=='Há 2 semanas atrás foi domingo, 13 de dezembro de 2026.'
+    assert interpretar('quantos dias tem fevereiro de 2028',agora)[1]=='Fevereiro de 2028 tem 29 dias.'
+    assert interpretar('quantos dias tem dezembro',agora)[1]=='Dezembro de 2026 tem 31 dias.'
+    assert 'dia da semana' in interpretar('ajuda')[1]
+
+def test_mmc_mdc_2026_12_28():
+    assert interpretar('mmc de 4 e 6')[1]=='O MMC de 4 e 6 é 12.'
+    assert interpretar('mdc de 12 e 18')[1]=='O MDC de 12 e 18 é 6.'
+    assert interpretar('mmc de 2, 3 e 5')[1]=='O MMC de 2, 3 e 5 é 30.'
+    assert 'MMC e MDC' in interpretar('ajuda')[1]
