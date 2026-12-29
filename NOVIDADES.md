@@ -1,5 +1,9 @@
 # Novidades do Nexus
 
+## Próxima versão — em desenvolvimento
+
+- 2026-12-29: geometria da escola sem internet — "hipotenusa catetos 3 e 4", "cateto hipotenusa 5 e cateto 3", volume do cubo/caixa/cilindro/esfera e "regra de três: 2 está para 10 assim como 5 está para quanto".
+
 ## 1.0.9 — publicada em 2026-12-28
 
 - Correção completa do julgamento do Theo na 1.0.8 ("tá horrível, tudo travado, sem tela de entrada, interface feia e cortada, config feia, bolinha feia, rosto feio, sem ícone, não responde fechado, não troca a voz; deixa igual à foto"): cada tela agora é uma imagem pré-renderizada em cache igual à foto aprovada (bolinha roxa densa principal, rosto dourado afastado alternativo), sem redesenhar milhares de itens — destravado. Tela de entrada cinematográfica com partículas se formando e anel de carregamento. Janela sempre cabe na tela. Configurações desenhadas no mesmo nível (Cérebro · Temas · Vozes · Segurança · Atualizar). Ícone de verdade no menu e na janela. Fica acordado em segundo plano (inicia com o PC, atalho Ctrl+Alt+N, fechar a janela não mata). Voz trocável com 4 amostras locais grátis (Faber, Cadu, Faber Leve, Cadu Calmo). Atualização pelo próprio app, preservando dados/voz/tema.

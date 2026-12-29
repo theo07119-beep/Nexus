@@ -109,3 +109,12 @@ def test_reforco_2026_12_28():
     assert interpretar('área do triângulo base 6 altura 4')[1]=='A área do triângulo de base 6 e altura 4 é 12.'
     assert interpretar('perímetro do retângulo 3 por 4')[1]=='O perímetro do retângulo 3 por 4 é 14.'
     assert 'área e perímetro' in interpretar('ajuda')[1]
+
+def test_geometria_2026_12_29():
+    assert interpretar('hipotenusa catetos 3 e 4')[1]=='Com catetos 3 e 4, a hipotenusa é 5.'
+    assert interpretar('cateto hipotenusa 5 e cateto 3')[1]=='Com hipotenusa 5 e cateto 3, o outro cateto é 4.'
+    assert interpretar('volume do cubo lado 3')[1]=='O volume do cubo de lado 3 é 27.'
+    assert interpretar('volume da caixa 2 por 3 por 4')[1]=='O volume da caixa 2 por 3 por 4 é 24.'
+    assert '113,0973' in interpretar('volume do cilindro raio 3 altura 4')[1]
+    assert interpretar('regra de três: 2 está para 10 assim como 5 está para quanto')[1]=='Se 2 está para 10, então 5 está para 25.'
+    assert 'Pitágoras' in interpretar('ajuda')[1]

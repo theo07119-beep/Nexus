@@ -157,11 +157,32 @@ def interpretar_extra(t,texto,agora):
     if m: v=_num(m.group(1)); return "perimetro",f"O perímetro do quadrado de lado {_fmt(v)} é {_fmt(4*v)}."
     m=re.search(r"per[íi]metro do ret[âa]ngulo ([\d.,]+) (?:por|x) ([\d.,]+)",t)
     if m: a,b=_num(m.group(1)),_num(m.group(2)); return "perimetro",f"O perímetro do retângulo {_fmt(a)} por {_fmt(b)} é {_fmt(2*(a+b))}."
+    # geometria da escola (2026-12-29): Pitágoras, volumes e regra de três
+    m=re.search(r"hipotenusa (?:de |com )?catetos? ([\d.,]+) e ([\d.,]+)",t)
+    if m: a,b=_num(m.group(1)),_num(m.group(2)); return "pitagoras",f"Com catetos {_fmt(a)} e {_fmt(b)}, a hipotenusa é {_fmt(math.hypot(a,b))}."
+    m=re.search(r"cateto (?:de )?hipotenusa ([\d.,]+) e (?:outro )?cateto ([\d.,]+)",t)
+    if m:
+        h,c=_num(m.group(1)),_num(m.group(2))
+        if h<=c: return "pitagoras","A hipotenusa tem que ser maior que o cateto."
+        return "pitagoras",f"Com hipotenusa {_fmt(h)} e cateto {_fmt(c)}, o outro cateto é {_fmt(math.sqrt(h*h-c*c))}."
+    m=re.search(r"volume do cubo (?:de )?lado ([\d.,]+)",t)
+    if m: v=_num(m.group(1)); return "volume",f"O volume do cubo de lado {_fmt(v)} é {_fmt(v**3)}."
+    m=re.search(r"volume da caixa ([\d.,]+) (?:por|x) ([\d.,]+) (?:por|x) ([\d.,]+)",t)
+    if m: a,b,c=_num(m.group(1)),_num(m.group(2)),_num(m.group(3)); return "volume",f"O volume da caixa {_fmt(a)} por {_fmt(b)} por {_fmt(c)} é {_fmt(a*b*c)}."
+    m=re.search(r"volume do cilindro raio ([\d.,]+) altura ([\d.,]+)",t)
+    if m: r,h=_num(m.group(1)),_num(m.group(2)); return "volume",f"O volume do cilindro de raio {_fmt(r)} e altura {_fmt(h)} é {_fmt(math.pi*r*r*h)}."
+    m=re.search(r"volume da esfera (?:de )?raio ([\d.,]+)",t)
+    if m: r=_num(m.group(1)); return "volume",f"O volume da esfera de raio {_fmt(r)} é {_fmt(4/3*math.pi*r**3)}."
+    m=re.search(r"regra de tr[êe]s:?\s*([\d.,]+) est[áa] para ([\d.,]+) assim como ([\d.,]+) est[áa] para (?:quanto|x)",t)
+    if m:
+        a,b,c=_num(m.group(1)),_num(m.group(2)),_num(m.group(3))
+        if a==0: return "regra3","Não dá pra fazer regra de três com zero no primeiro número."
+        return "regra3",f"Se {_fmt(a)} está para {_fmt(b)}, então {_fmt(c)} está para {_fmt(b*c/a)}."
     if "pomodoro" in t: return "pomodoro","Pomodoro pronto: 25 minutos de foco, depois 5 de pausa. Eu aviso no fim."
     if re.search(r"\bajuda\b|o que voc[êe] (?:sabe|faz)",t):
         return "ajuda",("Sei fazer sem internet: hora/data, calculadora, porcentagem, desconto, média, "
           "conversões (km, kg, celsius, horas...), tabuada, primo, fatorial, raiz quadrada, potência, senha forte, moeda, dado, sorteio, "
-          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, simplificar fração, divisores, área e perímetro, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
+          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, simplificar fração, divisores, área e perímetro, Pitágoras (hipotenusa e cateto), volume (cubo, caixa, cilindro, esfera), regra de três, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
     return None,""
 
 def interpretar(texto, agora=None):
