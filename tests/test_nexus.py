@@ -118,3 +118,11 @@ def test_geometria_2026_12_29():
     assert '113,0973' in interpretar('volume do cilindro raio 3 altura 4')[1]
     assert interpretar('regra de três: 2 está para 10 assim como 5 está para quanto')[1]=='Se 2 está para 10, então 5 está para 25.'
     assert 'Pitágoras' in interpretar('ajuda')[1]
+
+def test_matematica_2026_12_30():
+    assert interpretar('bhaskara a 1 b -5 c 6')[1]=='Delta 1: x1 = 3 e x2 = 2.'
+    assert 'não tem raiz real' in interpretar('equação do segundo grau a 1 b 0 c 1')[1]
+    assert interpretar('juros simples de 1000 a 2% por mês por 3 meses')[1]=='Juros simples: 60 de juros, total 1060.'
+    assert interpretar('juros compostos de 1000 a 10% por mês por 2 meses')[1]=='Juros compostos: 210 de juros, total 1210.'
+    assert interpretar('velocidade média de 120 km em 2 horas')[1]=='A velocidade média é 60 km/h.'
+    assert 'Bhaskara' in interpretar('ajuda')[1]

@@ -53,7 +53,7 @@ def interpretar_extra(t,texto,agora):
     m=re.search(r"desconto de (\d+(?:[.,]\d+)?)% (?:em|de) ([\d.,]+)",t)
     if m:
         v=_num(m.group(2)); return "desconto",f"Com {m.group(1)}% de desconto, {_fmt(v)} vira {_fmt(v*(1-_num(m.group(1))/100))}."
-    m=re.search(r"m[ée]dia de ([\d.,\s e]+)",t)
+    m=re.search(r"(?<!velocidade )m[ée]dia de ([\d.,\s e]+)",t)
     if m:
         nums=[_num(x) for x in re.findall(r"\d+(?:[.,]\d+)?",m.group(1))]
         if nums: return "media",f"A média é {_fmt(sum(nums)/len(nums))}."
@@ -178,11 +178,35 @@ def interpretar_extra(t,texto,agora):
         a,b,c=_num(m.group(1)),_num(m.group(2)),_num(m.group(3))
         if a==0: return "regra3","Não dá pra fazer regra de três com zero no primeiro número."
         return "regra3",f"Se {_fmt(a)} está para {_fmt(b)}, então {_fmt(c)} está para {_fmt(b*c/a)}."
+    # matemática da escola (2026-12-30): Bhaskara, juros e velocidade média
+    m=re.search(r"(?:bhaskara|equa[çc][ãa]o do segundo grau) a\s*=?\s*(-?[\d.,]+) b\s*=?\s*(-?[\d.,]+) c\s*=?\s*(-?[\d.,]+)",t)
+    if m:
+        a,b,c=_num(m.group(1)),_num(m.group(2)),_num(m.group(3))
+        if a==0: return "bhaskara","Com a = 0 não é equação do segundo grau."
+        delta=b*b-4*a*c
+        if delta<0: return "bhaskara",f"O delta é {_fmt(delta)}, então não tem raiz real."
+        raiz=math.sqrt(delta)
+        return "bhaskara",f"Delta {_fmt(delta)}: x1 = {_fmt((-b+raiz)/(2*a))} e x2 = {_fmt((-b-raiz)/(2*a))}."
+    m=re.search(r"juros simples (?:de )?([\d.,]+) (?:a|com) ([\d.,]+)% (?:por|ao) m[êe]s (?:por|durante) (\d+) meses",t)
+    if m:
+        capital,taxa,meses=_num(m.group(1)),_num(m.group(2)),int(m.group(3))
+        juros=capital*taxa/100*meses
+        return "juros",f"Juros simples: {_fmt(juros)} de juros, total {_fmt(capital+juros)}."
+    m=re.search(r"juros compostos (?:de )?([\d.,]+) (?:a|com) ([\d.,]+)% (?:por|ao) m[êe]s (?:por|durante) (\d+) meses",t)
+    if m:
+        capital,taxa,meses=_num(m.group(1)),_num(m.group(2)),int(m.group(3))
+        total=capital*(1+taxa/100)**meses
+        return "juros",f"Juros compostos: {_fmt(total-capital)} de juros, total {_fmt(total)}."
+    m=re.search(r"velocidade m[ée]dia (?:de )?([\d.,]+) ?km em ([\d.,]+) ?(?:horas?|h)\b",t)
+    if m:
+        dist,tempo=_num(m.group(1)),_num(m.group(2))
+        if tempo==0: return "velocidade","O tempo não pode ser zero."
+        return "velocidade",f"A velocidade média é {_fmt(dist/tempo)} km/h."
     if "pomodoro" in t: return "pomodoro","Pomodoro pronto: 25 minutos de foco, depois 5 de pausa. Eu aviso no fim."
     if re.search(r"\bajuda\b|o que voc[êe] (?:sabe|faz)",t):
         return "ajuda",("Sei fazer sem internet: hora/data, calculadora, porcentagem, desconto, média, "
           "conversões (km, kg, celsius, horas...), tabuada, primo, fatorial, raiz quadrada, potência, senha forte, moeda, dado, sorteio, "
-          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, simplificar fração, divisores, área e perímetro, Pitágoras (hipotenusa e cateto), volume (cubo, caixa, cilindro, esfera), regra de três, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
+          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, simplificar fração, divisores, área e perímetro, Pitágoras (hipotenusa e cateto), volume (cubo, caixa, cilindro, esfera), regra de três, Bhaskara (equação do segundo grau), juros simples e compostos, velocidade média, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
     return None,""
 
 def interpretar(texto, agora=None):
