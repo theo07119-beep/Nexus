@@ -1,4 +1,4 @@
-"""Atualização pelo próprio Nexus (1.0.10).
+"""Atualização pelo próprio Nexus (1.0.11).
 
 Verifica a Release mais nova no GitHub, baixa o pacote do sistema,
 instala por cima do programa e reabre — preservando e-mail, memória,
@@ -7,7 +7,7 @@ chave, voz e tema, que vivem na pasta de dados, fora do programa.
 import json, os, shutil, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
 from pathlib import Path
 
-VERSAO = "1.0.10"
+VERSAO = "1.0.11"
 URL = "https://api.github.com/repos/theo07119-beep/Nexus/releases/latest"
 _ASSET = {"win32": "Nexus-Windows.zip", "darwin": "Nexus-Mac.zip"}
 

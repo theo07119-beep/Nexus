@@ -1,5 +1,13 @@
 # Novidades do Nexus
 
+## 1.0.11 — publicada em 2026-12-30
+
+- Correção da orbe vazia: a tela de entrada nunca mais trava (qualquer erro vai direto pra interface), partículas mais fortes que não somem ao reduzir pra janela e redução de imagem de qualidade.
+- Logo original do Nexus (orbe roxa) na interface, no ícone e no README.
+- Leve e adaptativo: render no tamanho real da janela sem exigir 4K, poucos FPS em PC/monitor simples, pausa a animação sem foco ou minimizado, teto de memória nos caches.
+- Webcam opcional e leve (320x240, só quando pedir); sem câmera, avisa e segue sem travar.
+- Varredura de bugs: teste do atualizador corrigido e todas as telas/temas/comandos conferidos.
+
 ## 1.0.10 — publicada em 2026-12-30
 
 - 2026-12-29: geometria da escola sem internet — "hipotenusa catetos 3 e 4", "cateto hipotenusa 5 e cateto 3", volume do cubo/caixa/cilindro/esfera e "regra de três: 2 está para 10 assim como 5 está para quanto".

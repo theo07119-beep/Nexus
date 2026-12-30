@@ -73,8 +73,8 @@ def test_vozes_locais():
     assert [v[0] for v in voice.VOZES] == ['faber', 'cadu', 'faber-leve', 'cadu-calmo']
     assert all(v[0] in voice.AMOSTRAS for v in voice.VOZES)
 def test_updater_versao():
-    assert updater.VERSAO == '1.0.9'
-    assert updater._versao_maior('1.0.10') and not updater._versao_maior('1.0.9')
+    assert updater.VERSAO == '1.0.11'
+    assert updater._versao_maior('1.0.12') and not updater._versao_maior('1.0.11')
     assert not updater._versao_maior('1.0.8')
 
 def test_ferramentas_2026_12_26():
@@ -126,3 +126,16 @@ def test_matematica_2026_12_30():
     assert interpretar('juros compostos de 1000 a 10% por mês por 2 meses')[1]=='Juros compostos: 210 de juros, total 1210.'
     assert interpretar('velocidade média de 120 km em 2 horas')[1]=='A velocidade média é 60 km/h.'
     assert 'Bhaskara' in interpretar('ajuda')[1]
+
+
+def test_leve_e_webcam_1_0_11():
+    from nexus import leve, webcam
+    from nexus.render import logo
+    q = leve.qualidade(3840, 2160, cpus=8)
+    assert q["escala"] <= 1600/1920 and q["fps_entrada"] <= 24  # sem exigir 4K
+    q2 = leve.qualidade(1024, 600, cpus=2)
+    assert q2["fraco"] and q2["fps_entrada"] == 15 and q2["pulso_ms"] == 400
+    ok, msg = webcam.capturar_leve()  # sem câmera/cv2: aviso gracioso, nunca quebra
+    assert isinstance(ok, bool) and msg
+    assert logo(128).size == (128, 128)
+    assert interpretar('tira foto da webcam')[0] == 'webcam'

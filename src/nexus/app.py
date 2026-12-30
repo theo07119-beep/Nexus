@@ -1,4 +1,4 @@
-"""Nexus 1.0.10 — igual à foto aprovada, sem travar.
+"""Nexus 1.0.11 — igual à foto aprovada, sem travar.
 
 Correções do julgamento do Theo na 1.0.8 ("tá horrível, tudo travado,
 sem tela de entrada, interface feia e cortada, config feia, bolinha
@@ -26,7 +26,7 @@ from pathlib import Path
 
 from PIL import Image, ImageTk
 
-from . import render, updater, voice
+from . import leve, render, updater, voice
 from .brain import PROVEDORES, testar
 from .config import Config, data_dir
 from .pilot import Pilot
@@ -167,6 +167,9 @@ class Nexus(tk.Tk):
         self.after(120, self._pulsar)
         self.after(5000, self._relogio)
         self._preaquecido = False
+        self._com_foco = True
+        self.bind("<FocusIn>", lambda _e: setattr(self, "_com_foco", True))
+        self.bind("<FocusOut>", lambda _e: setattr(self, "_com_foco", False))
         if servico:
             self.withdraw()
             self.tela = "principal"
@@ -177,13 +180,7 @@ class Nexus(tk.Tk):
 
     def _preaquecer(self):
         try:
-            self._cena_principal()
-            for aba in render.ABAS:
-                chave = self._config_chave(aba)
-                if chave not in self._config_cache:
-                    self._config_cache[chave] = render.config_scene(
-                        aba, self.cfg.d, "", updater.VERSAO,
-                        PROVEDOR_INFO, voice.VOZES, None)
+            self._cena_principal()  # só a principal; config nasce sob demanda
         except Exception:
             pass
 
@@ -220,7 +217,7 @@ class Nexus(tk.Tk):
         escala = min(cw / base[0], ch / base[1])
         nw, nh = max(1, int(base[0] * escala)), max(1, int(base[1] * escala))
         if img.size != (nw, nh):
-            img = img.resize((nw, nh), Image.BILINEAR)
+            img = img.resize((nw, nh), Image.LANCZOS)
         self._foto = ImageTk.PhotoImage(img)
         self._escala = escala
         self._ox, self._oy = (cw - nw) // 2, (ch - nh) // 2
@@ -251,6 +248,14 @@ class Nexus(tk.Tk):
     def _entrada_frame(self):
         if self.tela != "entrada":
             return
+        try:
+            self._entrada_frame_inner()
+        except Exception:
+            # entrada nunca pode travar o Nexus: vai direto pra interface
+            render._ENTRADA_FUNDO.clear()
+            self.mostrar_principal()
+
+    def _entrada_frame_inner(self):
         t = (time.perf_counter() - self._entrada_t0) / 2.4
         inicio = time.perf_counter()
         cw = max(self.canvas.winfo_width(), 860)
@@ -259,15 +264,17 @@ class Nexus(tk.Tk):
         img = render.entrada(min(t, 1.0), self.cfg.get("tema") or "orbe", escala)
         if t > 0.88:  # dissolve pra interface, sem corte seco
             principal = self._cena_principal()
-            alvo = principal.resize(img.size, Image.BILINEAR)
+            alvo = principal.resize(img.size, Image.LANCZOS)
             img = Image.blend(img, alvo, min(1.0, (t - 0.88) / 0.12))
         self._mostrar(img)
         self.tempos_entrada.append((time.perf_counter() - inicio) * 1000)
         if t >= 1.0:
             self.tempo_abertura = time.perf_counter() - self._t0
+            render._ENTRADA_FUNDO.clear()  # libera a memória da entrada
             self.mostrar_principal()
             return
-        self.after(33, self._entrada_frame)
+        q = leve.qualidade(cw, ch)
+        self.after(int(1000 / q["fps_entrada"]), self._entrada_frame)
 
     # ---------------------------------------------------------- principal
     def _cena_principal(self):
@@ -296,9 +303,9 @@ class Nexus(tk.Tk):
             self.mostrar_principal()
 
     def _pulsar(self):
-        # só anel + ponto: custo quase zero, nada de redesenhar a tela
+        # só anel + ponto; sem foco/minimizado, pausa e quase não gasta nada
         self._pulso += 1
-        if self.tela == "principal":
+        if self.tela == "principal" and self._com_foco and self.state() != "withdrawn":
             e, ox, oy = self._escala, self._ox, self._oy
             fase = (self._pulso % 24) / 24
             r = (368 + 10 * fase) * e
@@ -311,13 +318,15 @@ class Nexus(tk.Tk):
             self.canvas.coords(self._ponto, ox + 748 * e - pr, oy + 928 * e - pr,
                                ox + 748 * e + pr, oy + 928 * e + pr)
             self.canvas.itemconfigure(self._ponto, fill=acento)
-        else:
+        elif self.tela != "principal":
             self.canvas.itemconfigure(self._anel, outline="")
             self.canvas.itemconfigure(self._ponto, fill="")
-        self.after(120, self._pulsar)
+        q = leve.qualidade(max(self.canvas.winfo_width(), 320),
+                           max(self.canvas.winfo_height(), 200))
+        self.after(q["pulso_ms"] if self._com_foco else 1000, self._pulsar)
 
     def _relogio(self):
-        if self.tela == "principal":
+        if self.tela == "principal" and self.state() != "withdrawn":
             self.mostrar_principal()
         self.after(5000, self._relogio)
 
@@ -333,6 +342,8 @@ class Nexus(tk.Tk):
             self.aba = aba
         self.tela = "config"
         chave = self._config_chave(self.aba)
+        if len(self._config_cache) > 2:
+            self._config_cache.clear()
         if chave not in self._config_cache:
             self._config_cache[chave] = render.config_scene(
                 self.aba, self.cfg.d, self.status_config, updater.VERSAO,

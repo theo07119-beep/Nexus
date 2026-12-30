@@ -202,11 +202,15 @@ def interpretar_extra(t,texto,agora):
         dist,tempo=_num(m.group(1)),_num(m.group(2))
         if tempo==0: return "velocidade","O tempo não pode ser zero."
         return "velocidade",f"A velocidade média é {_fmt(dist/tempo)} km/h."
+    if "webcam" in t or "câmera" in t or "camera" in t:
+        from .webcam import capturar_leve
+        ok, msg = capturar_leve()
+        return "webcam", ("Foto leve da webcam guardada neste PC." if ok else msg)
     if "pomodoro" in t: return "pomodoro","Pomodoro pronto: 25 minutos de foco, depois 5 de pausa. Eu aviso no fim."
     if re.search(r"\bajuda\b|o que voc[êe] (?:sabe|faz)",t):
         return "ajuda",("Sei fazer sem internet: hora/data, calculadora, porcentagem, desconto, média, "
           "conversões (km, kg, celsius, horas...), tabuada, primo, fatorial, raiz quadrada, potência, senha forte, moeda, dado, sorteio, "
-          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, simplificar fração, divisores, área e perímetro, Pitágoras (hipotenusa e cateto), volume (cubo, caixa, cilindro, esfera), regra de três, Bhaskara (equação do segundo grau), juros simples e compostos, velocidade média, IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
+          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, simplificar fração, divisores, área e perímetro, Pitágoras (hipotenusa e cateto), volume (cubo, caixa, cilindro, esfera), regra de três, Bhaskara (equação do segundo grau), juros simples e compostos, velocidade média, webcam leve (opcional, sem travar), IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
     return None,""
 
 def interpretar(texto, agora=None):

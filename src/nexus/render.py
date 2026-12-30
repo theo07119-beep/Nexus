@@ -1,4 +1,4 @@
-"""Cenas do Nexus pré-renderizadas com Pillow (1.0.10).
+"""Cenas do Nexus pré-renderizadas com Pillow (1.0.11).
 
 Por que pré-renderizar: na 1.0.8 a interface era desenhada item a item no
 Tk Canvas (1.400+ ovais de partículas) e redesenhada inteira a cada pulso
@@ -147,6 +147,7 @@ _PRESENCA_CACHE = {}
 
 def _bolinha(img, cx=CX, cy=CY, raio=305, escala=1.0):
     chave = ("orbe", cx, cy, raio, img.size)
+    if len(_PRESENCA_CACHE) > 8: _PRESENCA_CACHE.clear()
     if raio != 305 and chave in _PRESENCA_CACHE:
         img.alpha_composite(_PRESENCA_CACHE[chave])
         return img
@@ -187,6 +188,9 @@ def _bolinha_desenhar(img, cx=CX, cy=CY, raio=305, escala=1.0):
              (140, 108, 252), (162, 134, 253), (186, 162, 254), (212, 194, 254), (240, 236, 255)]
     for nivel, pontos in lotes.items():
         d.point(pontos, fill=cores[nivel] + (255,))
+        if nivel >= 5:  # 2px nos brilhantes: não somem ao reduzir pra janela
+            d.point([(x + 1, y) for x, y in pontos], fill=cores[nivel] + (255,))
+            d.point([(x, y + 1) for x, y in pontos], fill=cores[nivel] + (255,))
     return img
 
 
@@ -268,6 +272,23 @@ def icone(tamanho=512):
     return img
 
 
+
+_LOGO_CACHE = {}
+
+def logo(tamanho=64):
+    """Logo original do Nexus: orbe roxa de partículas com anel, fundo transparente."""
+    if tamanho in _LOGO_CACHE:
+        return _LOGO_CACHE[tamanho].copy()
+    img = Image.new("RGBA", (tamanho, tamanho), (0, 0, 0, 0))
+    tela = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    _bolinha(tela, CX, CY, 335)
+    lado = 980
+    recorte = tela.crop((CX - lado // 2, CY - lado // 2, CX + lado // 2, CY + lado // 2))
+    img.alpha_composite(recorte.resize((tamanho, tamanho), Image.LANCZOS))
+    if len(_LOGO_CACHE) > 6: _LOGO_CACHE.clear()
+    _LOGO_CACHE[tamanho] = img
+    return img.copy()
+
 # ---------------------------------------------------------------- painéis
 _SOMBRA_CACHE = {}
 
@@ -322,8 +343,9 @@ def scene(tema="orbe", estado="OUVINDO", hora="13:19", cerebro="conectado", data
     img = _fundo(tema)
     d = ImageDraw.Draw(img)
 
-    tracked(d, (52, 42), "NEXUS", font("SemiBold", 30), INK, tracking=10)
-    tracked(d, (54, 88), "PRESENÇA QUE ESCUTA · SÓ RESPONDE A VOCÊ", font("Regular", 11), FAINT, tracking=2.2)
+    img.alpha_composite(logo(88), (36, 22)); d = ImageDraw.Draw(img)
+    tracked(d, (132, 42), "NEXUS", font("SemiBold", 30), INK, tracking=10)
+    tracked(d, (134, 88), "PRESENÇA QUE ESCUTA · SÓ RESPONDE A VOCÊ", font("Regular", 11), FAINT, tracking=2.2)
     tracked(d, (1868, 40), hora, font("Light", 30), INK, tracking=1, anchor="ra")
     dd = _panel(img, 1610, 82, 258, 42, acento)
     dd.ellipse([1632, 97, 1644, 109], fill=acento)
@@ -436,6 +458,7 @@ def entrada(t, tema="orbe", escala=1.0):
     t = max(0.0, min(1.0, t)); e = escala
     acento = ACC if tema == "rosto" else ROXO
     chave = (tema, int(t * 12), round(e, 3))
+    if len(_ENTRADA_FUNDO) > 26: _ENTRADA_FUNDO.clear()
     if chave not in _ENTRADA_FUNDO:
         fundo = Image.new("RGBA", (int(W * e), int(H * e)),
                           (6, 5, 11, 255) if tema != "rosto" else (8, 8, 10, 255))
@@ -458,6 +481,8 @@ def entrada(t, tema="orbe", escala=1.0):
                  (140, 108, 252), (162, 134, 253), (186, 162, 254), (212, 194, 254), (240, 236, 255)]
     for nivel, pontos in lotes.items():
         d.point(pontos, fill=cores[nivel] + (255,))
+        d.point([(x + 1, y) for x, y in pontos], fill=cores[nivel] + (255,))
+        d.point([(x, y + 1) for x, y in pontos], fill=cores[nivel] + (255,))
     for gr, a in [(1.32, 40), (1.21, 60), (1.10, 84)]:
         r = 300 * gr * e
         d.ellipse([960 * e - r, 460 * e - r, 960 * e + r, 460 * e + r],
@@ -510,7 +535,7 @@ def _botao(d, x, y, w, h, texto, acento, principal=False):
     return (x, y, x + w, y + h)
 
 
-def config_scene(aba, cfg, status="", versao="1.0.10", provedor_nomes=(), vozes=(),
+def config_scene(aba, cfg, status="", versao="1.0.11", provedor_nomes=(), vozes=(),
                  progresso=None):
     """Configurações no mesmo nível da foto: vidro fumê, abas, sem cara
     de formulário. Devolve (imagem, regiões clicáveis extras)."""
@@ -521,8 +546,9 @@ def config_scene(aba, cfg, status="", versao="1.0.10", provedor_nomes=(), vozes=
     _glow(img, 240, 1080, 520, (40, 24, 92) if tema != "rosto" else (40, 34, 20), 60)
     d = ImageDraw.Draw(img)
     d.point([(x, y) for x, y, r in _POEIRA if r > 0.6], fill=acento[:3] + (60,))
-    tracked(d, (52, 46), "NEXUS", font("SemiBold", 30), INK, tracking=10)
-    tracked(d, (54, 92), "CONFIGURAÇÕES", font("Regular", 12), FAINT, tracking=3.2)
+    img.alpha_composite(logo(88), (36, 26)); d = ImageDraw.Draw(img)
+    tracked(d, (132, 46), "NEXUS", font("SemiBold", 30), INK, tracking=10)
+    tracked(d, (134, 92), "CONFIGURAÇÕES", font("Regular", 12), FAINT, tracking=3.2)
     regioes = dict(REGIOES_CONFIG)
     dd = _panel(img, 1610, 52, 258, 52, acento)
     tracked(dd, (1739, 67), "←  VOLTAR", font("SemiBold", 15), INK, tracking=2, anchor="ma")
