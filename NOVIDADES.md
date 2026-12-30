@@ -1,6 +1,6 @@
 # Novidades do Nexus
 
-## Próxima versão — em desenvolvimento
+## 1.0.10 — publicada em 2026-12-30
 
 - 2026-12-29: geometria da escola sem internet — "hipotenusa catetos 3 e 4", "cateto hipotenusa 5 e cateto 3", volume do cubo/caixa/cilindro/esfera e "regra de três: 2 está para 10 assim como 5 está para quanto".
 - 2026-12-30: mais matemática da escola sem internet — "Bhaskara a 1 b -5 c 6", "juros simples de 1000 a 2% por mês por 3 meses", "juros compostos de 1000 a 10% por mês por 2 meses" e "velocidade média de 120 km em 2 horas".

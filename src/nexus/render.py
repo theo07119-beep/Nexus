@@ -1,4 +1,4 @@
-"""Cenas do Nexus pré-renderizadas com Pillow (1.0.9).
+"""Cenas do Nexus pré-renderizadas com Pillow (1.0.10).
 
 Por que pré-renderizar: na 1.0.8 a interface era desenhada item a item no
 Tk Canvas (1.400+ ovais de partículas) e redesenhada inteira a cada pulso
@@ -510,7 +510,7 @@ def _botao(d, x, y, w, h, texto, acento, principal=False):
     return (x, y, x + w, y + h)
 
 
-def config_scene(aba, cfg, status="", versao="1.0.9", provedor_nomes=(), vozes=(),
+def config_scene(aba, cfg, status="", versao="1.0.10", provedor_nomes=(), vozes=(),
                  progresso=None):
     """Configurações no mesmo nível da foto: vidro fumê, abas, sem cara
     de formulário. Devolve (imagem, regiões clicáveis extras)."""
