@@ -202,6 +202,28 @@ def interpretar_extra(t,texto,agora):
         dist,tempo=_num(m.group(1)),_num(m.group(2))
         if tempo==0: return "velocidade","O tempo não pode ser zero."
         return "velocidade",f"A velocidade média é {_fmt(dist/tempo)} km/h."
+    # matemática da escola (2026-12-31): equação do 1º grau, trigonometria e log
+    m=re.search(r"resolve\s+(-?[\d.,]*)\s*x\s*(?:([+-])\s*([\d.,]+))?\s*=\s*(-?[\d.,]+)",t)
+    if m:
+        a_txt=m.group(1)
+        a=-1.0 if a_txt=="-" else (1.0 if a_txt in ("","+") else _num(a_txt))
+        b=_num(m.group(3)) if m.group(3) else 0.0
+        if m.group(2)=="-": b=-b
+        c=_num(m.group(4))
+        if a==0: return "equacao1","Sem x multiplicando, não é equação do primeiro grau."
+        return "equacao1",f"x = {_fmt((c-b)/a)}."
+    m=re.search(r"(seno|cosseno|tangente) de (-?[\d.,]+) graus",t)
+    if m:
+        ang=_num(m.group(2)); rad=math.radians(ang)
+        if m.group(1)=="tangente" and abs(math.cos(rad))<1e-12:
+            return "trig",f"A tangente de {_fmt(ang)} graus não existe (cosseno zero)."
+        v={"seno":math.sin(rad),"cosseno":math.cos(rad),"tangente":math.tan(rad)}[m.group(1)]
+        return "trig",f"{'A' if m.group(1)=='tangente' else 'O'} {m.group(1)} de {_fmt(ang)} graus é {_fmt(v)}."
+    m=re.search(r"log(?:aritmo)? (?:de )?([\d.,]+)(?: na base ([\d.,]+))?",t)
+    if m:
+        v=_num(m.group(1)); base=_num(m.group(2)) if m.group(2) else 10.0
+        if v<=0 or base<=0 or base==1: return "log","Log só existe com número positivo e base positiva diferente de 1."
+        return "log",f"O log de {_fmt(v)} na base {_fmt(base)} é {_fmt(math.log(v,base))}."
     if "webcam" in t or "câmera" in t or "camera" in t:
         from .webcam import capturar_leve
         ok, msg = capturar_leve()
@@ -210,7 +232,7 @@ def interpretar_extra(t,texto,agora):
     if re.search(r"\bajuda\b|o que voc[êe] (?:sabe|faz)",t):
         return "ajuda",("Sei fazer sem internet: hora/data, calculadora, porcentagem, desconto, média, "
           "conversões (km, kg, celsius, horas...), tabuada, primo, fatorial, raiz quadrada, potência, senha forte, moeda, dado, sorteio, "
-          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, simplificar fração, divisores, área e perímetro, Pitágoras (hipotenusa e cateto), volume (cubo, caixa, cilindro, esfera), regra de três, Bhaskara (equação do segundo grau), juros simples e compostos, velocidade média, webcam leve (opcional, sem travar), IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
+          "dias até uma data e até o Natal/Ano Novo/aniversário, dia da semana de qualquer data, daqui a/há quantos dias, quantos dias tem o mês, MMC e MDC, simplificar fração, divisores, área e perímetro, Pitágoras (hipotenusa e cateto), volume (cubo, caixa, cilindro, esfera), regra de três, Bhaskara (equação do segundo grau), juros simples e compostos, velocidade média, equação do primeiro grau (resolve 2x + 4 = 10), seno/cosseno/tangente em graus, log, webcam leve (opcional, sem travar), IMC, lembretes, temporizador, pomodoro e memória local. O resto eu pergunto ao cérebro que você configurar.")
     return None,""
 
 def interpretar(texto, agora=None):

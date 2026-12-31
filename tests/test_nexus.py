@@ -73,8 +73,8 @@ def test_vozes_locais():
     assert [v[0] for v in voice.VOZES] == ['faber', 'cadu', 'faber-leve', 'cadu-calmo']
     assert all(v[0] in voice.AMOSTRAS for v in voice.VOZES)
 def test_updater_versao():
-    assert updater.VERSAO == '1.0.11'
-    assert updater._versao_maior('1.0.12') and not updater._versao_maior('1.0.11')
+    assert updater.VERSAO == '1.0.12'
+    assert updater._versao_maior('1.0.13') and not updater._versao_maior('1.0.12')
     assert not updater._versao_maior('1.0.8')
 
 def test_ferramentas_2026_12_26():
@@ -139,3 +139,16 @@ def test_leve_e_webcam_1_0_11():
     assert isinstance(ok, bool) and msg
     assert logo(128).size == (128, 128)
     assert interpretar('tira foto da webcam')[0] == 'webcam'
+
+
+def test_matematica_2026_12_31():
+    assert interpretar('resolve 2x + 4 = 10')[1]=='x = 3.'
+    assert interpretar('resolve x - 5 = 12')[1]=='x = 17.'
+    assert interpretar('resolve 3x = 15')[1]=='x = 5.'
+    assert interpretar('seno de 30 graus')[1]=='O seno de 30 graus é 0,5.'
+    assert interpretar('cosseno de 60 graus')[1]=='O cosseno de 60 graus é 0,5.'
+    assert interpretar('tangente de 45 graus')[1]=='A tangente de 45 graus é 1.'
+    assert 'não existe' in interpretar('tangente de 90 graus')[1]
+    assert interpretar('log de 100')[1]=='O log de 100 na base 10 é 2.'
+    assert interpretar('log de 8 na base 2')[1]=='O log de 8 na base 2 é 3.'
+    assert 'equação do primeiro grau' in interpretar('ajuda')[1]

@@ -1,5 +1,10 @@
 # Novidades do Nexus
 
+## 1.0.12 — publicada em 2026-12-31
+
+- Matemática da escola sem internet, parte nova: equação do primeiro grau ("resolve 2x + 4 = 10" = x 3), trigonometria em graus ("seno de 30 graus", "cosseno de 60 graus", "tangente de 45 graus") e logaritmo ("log de 100" e "log de 8 na base 2"). Peça "ajuda" para ver a lista completa.
+- Visual aprovado mantido: orbe roxa séria como tema principal e rosto só como opção afastada em Configurações → Temas.
+
 ## 1.0.11 — publicada em 2026-12-30
 
 - Correção da orbe vazia: a tela de entrada nunca mais trava (qualquer erro vai direto pra interface), partículas mais fortes que não somem ao reduzir pra janela e redução de imagem de qualidade.

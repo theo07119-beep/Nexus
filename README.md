@@ -8,7 +8,7 @@
 
 Assistente pessoal **gratuito**, com identidade própria, para **Windows · Mac · Linux** — só computador.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-1.0.11-7c4dff) ![plataformas](https://img.shields.io/badge/plataformas-3-13111c) ![licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-13111c)
+![versão](https://img.shields.io/badge/vers%C3%A3o-1.0.12-7c4dff) ![plataformas](https://img.shields.io/badge/plataformas-3-13111c) ![licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-13111c)
 
 </div>
 
@@ -21,7 +21,7 @@ Assistente pessoal **gratuito**, com identidade própria, para **Windows · Mac 
 | 🟣 **Presença** | Orbe roxa séria de partículas como tema principal. Rosto só como opção afastada em Configurações → Temas. Sem caixa de escrever, sem perguntas prontas: fale naturalmente. |
 | 🧠 **Cérebro seu** | Qualquer API com a **sua** chave (Gemini, OpenAI, Groq, OpenRouter, compatível) ou Ollama local. A chave fica mascarada, testável e **só neste computador**. |
 | 🛡️ **Pilot seguro** | Confirma com **"sim"** antes de agir, **Esc** para tudo, nunca digita senha/cartão, nunca envia WhatsApp/e-mail sozinho. |
-| ⚡ **Funções locais** | Sem internet: hora/data por extenso, calculadora, porcentagem, desconto, média, conversões (km, kg, °C...), tabuada, primo, fatorial, senha forte, cara ou coroa, dado, sorteio, dias até uma data, IMC, lembretes, temporizador, pomodoro e memória local. Peça **"ajuda"** para ver tudo. O painel **Seu dia** mostra data, hora e o próximo pico (10h/12h/14h/17h30/20h) com contagem. |
+| ⚡ **Funções locais** | Sem internet: hora/data por extenso, calculadora, porcentagem, desconto, média, conversões (km, kg, °C...), tabuada, primo, fatorial, senha forte, cara ou coroa, dado, sorteio, dias até uma data, Bhaskara, juros, equação do 1º grau, seno/cosseno/tangente, log, IMC, lembretes, temporizador, pomodoro e memória local. Peça **"ajuda"** para ver tudo. O painel **Seu dia** mostra data, hora e o próximo pico (10h/12h/14h/17h30/20h) com contagem. |
 | 🪶 **Leve e adaptativo** | Renderiza no tamanho real da janela (sem exigir 4K), anima a poucos FPS em monitor simples, pausa sem foco/minimizado e tem teto de memória. Webcam é opcional, em resolução leve, e sem câmera ele segue sem travar. |
 | 🔄 **Atualização** | Verifica a versão nova no GitHub e preserva e-mail, memória, chave e temas. |
 
@@ -57,4 +57,4 @@ python -m nexus --screenshot prova.png
 
 ---
 
-<div align="center">Feito para ser leve, bonito e seu. **Nexus 1.0.11**</div>
+<div align="center">Feito para ser leve, bonito e seu. **Nexus 1.0.12**</div>

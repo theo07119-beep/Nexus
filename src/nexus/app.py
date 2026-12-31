@@ -1,4 +1,4 @@
-"""Nexus 1.0.11 — igual à foto aprovada, sem travar.
+"""Nexus 1.0.12 — igual à foto aprovada, sem travar.
 
 Correções do julgamento do Theo na 1.0.8 ("tá horrível, tudo travado,
 sem tela de entrada, interface feia e cortada, config feia, bolinha
